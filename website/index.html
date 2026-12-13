@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Dữ Liệu Môn Học - Thầy Nguyễn Minh Trí</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .nav-btn.active {
+            background: rgba(255, 193, 7, 0.16);
+            color: #ffc107;
+            border-left: 3px solid #ffc107;
+        }
+    </style>
+</head>
+<body class="bg-[#f3f4f8] text-gray-800 min-h-screen flex flex-col pb-14">
+
+    <div id="header"></div>
+
+    <div class="flex flex-1">
+        <div id="left" class="flex"></div>
+        <main id="content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full"></main>
+    </div>
+
+    <div id="footer"></div>
+
+    <!-- Modal xem trước tài liệu -->
+    <div id="viewerModal" class="fixed inset-0 bg-black/80 z-50 hidden flex-col">
+        <div class="bg-[#180b29] text-white px-4 py-2.5 flex items-center justify-between border-b border-purple-800">
+            <span id="viewerTitle" class="font-semibold text-sm truncate text-amber-400">Xem tài liệu</span>
+            <div class="flex items-center gap-2">
+                <a id="viewerDownload" href="#" download class="bg-amber-400 text-purple-950 text-xs font-bold px-3 py-1 rounded hover:bg-amber-300">Tải về</a>
+                <button onclick="closeViewer()" class="text-gray-300 hover:text-white text-lg px-2"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div id="viewerBody" class="flex-1 bg-gray-900 overflow-auto flex items-center justify-center p-3"></div>
+    </div>
+
+    <script src="header.js"></script>
+    <script src="left.js"></script>
+    <script src="footer.js"></script>
+
+    <script>
+        const DATA = {
+            home: {
+                title: "HỆ THỐNG DỮ LIỆU MÔN HỌC",
+                teacher: "Thầy Nguyễn Minh Trí",
+                school: "THPT Nguyễn Bỉnh Khiêm"
+            },
+            files: [
+                { name: "Bai-1-Thong-tin-va-xu-li-thong-tin.pdf", folder: "Tin-10/Ly-thuyet", url: "tai-lieu/Tin-10/Ly-thuyet/Bai-1-Thong-tin-va-xu-li-thong-tin.pdf" },
+                { name: "Bai-tap-thuc-hanh-1.pdf", folder: "Tin-10/Bai-tap", url: "tai-lieu/Tin-10/Bai-tap/Bai-tap-thuc-hanh-1.pdf" },
+                { name: "Chu-de-A-Tri-tue-nhan-tao.pdf", folder: "Tin-12/Ly-thuyet", url: "tai-lieu/Tin-12/Ly-thuyet/Chu-de-A-Tri-tue-nhan-tao.pdf" }
+            ],
+            soft: [
+                { name: "Python 3.12", desc: "Môi trường lập trình Python cho học sinh THPT", url: "https://www.python.org/downloads/" },
+                { name: "Visual Studio Code", desc: "Trình soạn thảo mã nguồn HTML, CSS, JS, Python", url: "https://code.visualstudio.com/" }
+            ]
+        };
+
+        let currentFolder = "";
+
+        function renderContent(page, payload = {}) {
+            const box = document.getElementById("content");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+            const activeBtn = document.getElementById("nav-" + page);
+            if (activeBtn) activeBtn.classList.add("active");
+            document.getElementById("sidebar")?.classList.add("-translate-x-full");
+
+            if (page === "home") {
+                const d = { ...DATA.home, ...payload };
+                box.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-r from-[#180b29] via-[#2d124d] to-[#431b73] text-white p-6 sm:p-8 rounded-2xl shadow-lg">
+                            <h1 class="text-2xl sm:text-4xl font-extrabold text-amber-400 uppercase">${d.title}</h1>
+                            <p class="text-sm sm:text-base mt-2 text-gray-200">
+                                <i class="fa-solid fa-chalkboard-user text-amber-400 mr-1"></i>
+                                Giáo viên phụ trách: <strong class="text-white">${d.teacher}</strong>
+                            </p>
+                            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm mt-3">
+                                <i class="fa-solid fa-school text-amber-400"></i> ${d.school}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div onclick="renderContent('docs')" class="cursor-pointer bg-white p-6 rounded-2xl shadow-sm border-2 border-amber-400 hover:shadow-md transition relative overflow-hidden">
+                                <span class="absolute top-3 -right-8 bg-amber-400 text-purple-950 text-[10px] font-extrabold px-8 py-0.5 rotate-45">TRỌNG TÂM</span>
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-graduation-cap"></i></div>
+                                    <div>
+                                        <h2 class="font-bold text-gray-900 text-lg">Công Tác Giảng Dạy</h2>
+                                        <p class="text-sm text-gray-600 mt-1">Khung chương trình, bài giảng lý thuyết và bài tập thực hành theo từng thư mục.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div onclick="renderContent('soft')" class="cursor-pointer bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:border-purple-400 hover:shadow-md transition">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-gears"></i></div>
+                                    <div>
+                                        <h2 class="font-bold text-gray-900 text-lg">Kho Phần Mềm</h2>
+                                        <p class="text-sm text-gray-600 mt-1">Liên kết tải các công cụ lập trình và ứng dụng hỗ trợ quá trình học tập.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <a href="tai-lieu-tham-khao.html" class="cursor-pointer bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:border-purple-400 hover:shadow-md transition block">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-book-open-reader"></i></div>
+                                    <div>
+                                        <h2 class="font-bold text-gray-900 text-lg">Tài Liệu Tham Khảo</h2>
+                                        <p class="text-sm text-gray-600 mt-1">Thư viện sách điện tử (PDF), tài liệu chuyên sâu và ngân hàng đề thi.</p>
+                                    </div>
+                                </div>
+                            </a>
+
+                            <a href="nghe-nhac.html" class="cursor-pointer bg-white p-6 rounded-2xl shadow-sm border border-gray-200 hover:border-purple-400 hover:shadow-md transition block">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-xl flex-shrink-0"><i class="fa-solid fa-music"></i></div>
+                                    <div>
+                                        <h2 class="font-bold text-gray-900 text-lg">Góc Giải Trí &amp; Nhạc</h2>
+                                        <p class="text-sm text-gray-600 mt-1">Thư giãn sau giờ học với danh sách nhạc nền tập trung và âm thanh nhẹ nhàng.</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>`;
+            }
+
+            if (page === "docs") {
+                if (payload.files) {
+                    DATA.files = payload.files;
+                    currentFolder = "";
+                }
+                if (payload.folder !== undefined) currentFolder = payload.folder;
+
+                const allFiles = DATA.files;
+                const subFolders = new Set();
+                const directFiles = [];
+
+                allFiles.forEach(f => {
+                    if (f.folder === currentFolder) {
+                        directFiles.push(f);
+                    } else if (!currentFolder && f.folder) {
+                        subFolders.add(f.folder.split("/")[0]);
+                    } else if (currentFolder && f.folder.startsWith(currentFolder + "/")) {
+                        subFolders.add(f.folder.slice(currentFolder.length + 1).split("/")[0]);
+                    }
+                });
+
+                const parentFolder = currentFolder.includes("/") ? currentFolder.slice(0, currentFolder.lastIndexOf("/")) : "";
+
+                box.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-bold text-purple-950">Thư Mục Lý Thuyết &amp; Bài Tập</h2>
+                                <div class="text-xs text-gray-500 mt-0.5">Vị trí: <b>/${currentFolder || "Gốc"}</b></div>
+                            </div>
+                            ${currentFolder ? `<button onclick="renderContent('docs', { folder: '${parentFolder}' })" class="text-xs bg-amber-400 text-purple-950 font-bold px-3 py-1.5 rounded-lg hover:bg-amber-300"><i class="fa-solid fa-arrow-up"></i> Thư mục cha</button>` : ""}
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+                            ${Array.from(subFolders).map(fn => {
+                                const next = currentFolder ? `${currentFolder}/${fn}` : fn;
+                                return `
+                                    <button onclick="renderContent('docs', { folder: '${next}' })" class="bg-white hover:bg-purple-50 border border-gray-200 hover:border-amber-400 rounded-xl p-4 flex items-center gap-3 text-left shadow-sm transition">
+                                        <i class="fa-solid fa-folder text-amber-500 text-2xl"></i>
+                                        <span class="font-bold text-sm text-gray-900 truncate">${fn}</span>
+                                    </button>`;
+                            }).join("")}
+
+                            ${directFiles.map(f => {
+                                const ext = f.name.split(".").pop().toLowerCase();
+                                return `
+                                    <div class="bg-white border border-gray-200 hover:border-purple-400 rounded-xl p-4 flex flex-col justify-between shadow-sm">
+                                        <div>
+                                            <div class="font-semibold text-sm text-gray-900 break-words">${f.name}</div>
+                                            <div class="text-xs text-gray-500 mt-1">${f.folder || "Gốc"}</div>
+                                        </div>
+                                        <div class="mt-3 pt-2.5 border-t flex justify-end gap-2">
+                                            <button onclick="previewFile('${encodeURIComponent(f.name)}', '${f.url}', '${ext}')" class="text-xs font-semibold bg-purple-900 text-white px-3 py-1 rounded-lg hover:bg-purple-800">Xem bài</button>
+                                            <a href="${f.url}" download="${f.name}" class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg hover:bg-gray-200"><i class="fa-solid fa-download"></i></a>
+                                        </div>
+                                    </div>`;
+                            }).join("")}
+                        </div>
+                    </div>`;
+            }
+
+            if (page === "soft") {
+                const soft = payload.soft || DATA.soft;
+                box.innerHTML = `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                        <h2 class="text-xl font-bold text-purple-950">Kho Phần Mềm Học Tập</h2>
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            ${soft.map(s => `
+                                <div class="p-4 border rounded-xl flex items-center justify-between gap-3">
+                                    <div>
+                                        <div class="font-bold text-sm text-gray-900">${s.name}</div>
+                                        <div class="text-xs text-gray-500 mt-0.5">${s.desc}</div>
+                                    </div>
+                                    <a href="${s.url}" target="_blank" class="text-xs font-bold bg-amber-400 text-purple-950 px-3 py-1.5 rounded-lg flex-shrink-0">Tải về</a>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>`;
+            }
+        }
+
+        document.addEventListener("change", (e) => {
+            if (e.target.id === "folderInput") {
+                const files = Array.from(e.target.files).filter(f => !f.name.startsWith(".")).map(f => {
+                    const parts = f.webkitRelativePath.split("/");
+                    parts.shift();
+                    const name = parts.pop();
+                    return { name, folder: parts.join("/"), url: URL.createObjectURL(f) };
+                });
+                renderContent("docs", { files });
+            }
+        });
+
+        function previewFile(encodedName, url, ext) {
+            const name = decodeURIComponent(encodedName);
+            document.getElementById("viewerTitle").textContent = name;
+            const dl = document.getElementById("viewerDownload");
+            dl.href = url;
+            dl.download = name;
+
+            const body = document.getElementById("viewerBody");
+            if (ext === "pdf") {
+                body.innerHTML = `<iframe src="${url}" class="w-full h-full rounded bg-white"></iframe>`;
+            } else if (["png", "jpg", "jpeg", "gif", "webp"].includes(ext)) {
+                body.innerHTML = `<img src="${url}" class="max-h-full max-w-full rounded">`;
+            } else if (["txt", "py", "html", "css", "js", "cs", "md"].includes(ext)) {
+                fetch(url).then(r => r.text()).then(t => {
+                    body.innerHTML = `<pre class="w-full h-full bg-gray-950 text-emerald-300 p-4 rounded overflow-auto text-sm font-mono">${t.replace(/</g, "&lt;")}</pre>`;
+                }).catch(() => {
+                    body.innerHTML = `<div class="text-white text-sm">Hãy nhấn <b>Tải về</b> ở góc trên để mở tệp này.</div>`;
+                });
+            } else {
+                body.innerHTML = `<div class="text-white text-sm">Định dạng <b>.${ext}</b> chưa hỗ trợ xem trực tiếp. Hãy nhấn <b>Tải về</b> ở góc trên.</div>`;
+            }
+            const modal = document.getElementById("viewerModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeViewer() {
+            const modal = document.getElementById("viewerModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            document.getElementById("viewerBody").innerHTML = "";
+        }
+
+        function toggleMenu() { document.getElementById("sidebar")?.classList.toggle("-translate-x-full"); }
+
+        window.addEventListener("hashchange", () => {
+            const p = window.location.hash.replace("#", "") || "home";
+            renderContent(p);
+        });
+
+        document.getElementById("header").innerHTML = window.PART_HEADER || "";
+        document.getElementById("left").innerHTML = window.PART_LEFT || "";
+        document.getElementById("footer").innerHTML = window.PART_FOOTER || "";
+        const startPage = window.location.hash.replace("#", "") || "home";
+        renderContent(startPage);
+    </script>
+</body>
+</html>

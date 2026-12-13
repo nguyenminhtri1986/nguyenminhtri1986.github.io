@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giới Thiệu - Hệ Thống Dữ Liệu Môn Học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .nav-btn.active {
+            background: rgba(255, 193, 7, 0.16);
+            color: #ffc107;
+            border-left: 3px solid #ffc107;
+        }
+        .serif-text {
+            font-family: 'Times New Roman', Georgia, serif;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 min-h-screen flex flex-col pb-14">
+
+    <div id="header"></div>
+
+    <div class="flex flex-1">
+        <div id="left" class="flex"></div>
+
+        <main id="content" class="flex-1 bg-white px-4 sm:px-8 py-6 sm:py-10">
+            <div class="max-w-4xl mx-auto text-center space-y-8">
+                <div class="border-t border-b border-gray-200 py-5">
+                    <h1 class="serif-text text-2xl sm:text-3xl font-bold tracking-wider text-gray-900 uppercase">
+                        QUAN ĐIỂM CÁ NHÂN
+                    </h1>
+                </div>
+
+                <p class="serif-text max-w-3xl mx-auto text-gray-800 text-sm sm:text-base leading-relaxed">
+                    Trong đời, ai ai cũng sẽ gặp phải những tình huống éo le, hoặc phải đứng trước những thách thức mà mình không ngờ đến, khi đó mỗi người đều sẽ có quan điểm và thái độ khác nhau khi đối diện với chúng. Cách mà bạn lựa chọn sẽ quyết định bạn là kẻ chiến thắng hay người thất bại.
+                </p>
+
+                <div class="pt-2 pb-4 flex justify-center">
+                    <img
+                        src="images/gia-dinh.jpg"
+                        alt="Gia đình Thầy Nguyễn Minh Trí"
+                        class="w-64 h-64 sm:w-80 sm:h-80 md:w-96 md:h-96 object-cover rounded-full shadow-md"
+                    >
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="header.js"></script>
+    <script src="left.js"></script>
+    <script src="footer.js"></script>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("sidebar")?.classList.toggle("-translate-x-full");
+        }
+
+        document.addEventListener("change", (e) => {
+            if (e.target.id === "folderInput" && e.target.files.length) {
+                window.location.href = "index.html#docs";
+            }
+        });
+
+        document.getElementById("header").innerHTML = window.PART_HEADER || "";
+        document.getElementById("left").innerHTML = window.PART_LEFT || "";
+        document.getElementById("footer").innerHTML = window.PART_FOOTER || "";
+        document.getElementById("nav-about")?.classList.add("active");
+    </script>
+</body>
+</html>

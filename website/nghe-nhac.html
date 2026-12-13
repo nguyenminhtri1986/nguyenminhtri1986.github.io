@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nghe Nhạc Giải Trí - Hệ Thống Dữ Liệu Môn Học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .nav-btn.active {
+            background: rgba(255, 193, 7, 0.16);
+            color: #ffc107;
+            border-left: 3px solid #ffc107;
+        }
+    </style>
+</head>
+<body class="bg-[#f3f4f8] text-gray-800 min-h-screen flex flex-col pb-14">
+
+    <div id="header"></div>
+
+    <div class="flex flex-1">
+        <div id="left" class="flex"></div>
+
+        <main id="content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-4xl mx-auto w-full space-y-6">
+            <div class="bg-gradient-to-r from-[#180b29] via-[#2d124d] to-[#431b73] text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Góc giải trí</div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">
+                        <i class="fa-solid fa-music mr-2"></i>Nghe Nhạc Giải Trí
+                    </h1>
+                    <p class="text-sm text-gray-200 mt-1">Thư giãn sau giờ học với danh sách nhạc có sẵn hoặc chọn thêm nhạc từ máy tính.</p>
+                </div>
+                <label class="cursor-pointer bg-amber-400 hover:bg-amber-300 text-purple-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition inline-flex items-center gap-2 shadow flex-shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Chọn nhạc từ máy</span>
+                    <input type="file" id="musicInput" accept="audio/*" multiple class="hidden">
+                </label>
+            </div>
+
+            <div class="bg-[#180b29] text-white p-5 rounded-2xl shadow border border-purple-800 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="text-xs text-gray-400">Đang phát</div>
+                        <div id="songTitle" class="text-base font-bold text-amber-400 truncate">Chưa chọn bài hát</div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="prevSong()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Bài trước">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button onclick="toggleSong()" id="btnPlay" class="w-10 h-10 rounded-full bg-amber-400 hover:bg-amber-300 text-purple-950 flex items-center justify-center shadow" title="Phát / Tạm dừng">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <button onclick="nextSong()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Bài tiếp">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+                </div>
+                <audio id="player" controls class="w-full h-10" onended="nextSong()" onplay="syncPlayState()" onpause="syncPlayState()"></audio>
+            </div>
+
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                    <h2 class="text-lg font-bold text-purple-950">Danh Sách Bài Hát</h2>
+                    <span id="songCount" class="text-xs text-gray-500 font-medium"></span>
+                </div>
+                <div id="playlistBox" class="space-y-2"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="header.js"></script>
+    <script src="left.js"></script>
+    <script src="footer.js"></script>
+
+    <script>
+        let SONGS = [
+            { title: "Nhạc không lời thư giãn 1", artist: "Thư mục nhac/", url: "nhac/bai1.mp3" },
+            { title: "Nhạc không lời thư giãn 2", artist: "Thư mục nhac/", url: "nhac/bai2.mp3" },
+            { title: "Piano nhẹ nhàng", artist: "Thư mục nhac/", url: "nhac/piano.mp3" }
+        ];
+        let currentSong = 0;
+
+        function toggleMenu() {
+            document.getElementById("sidebar")?.classList.toggle("-translate-x-full");
+        }
+
+        function syncPlayState() {
+            const audio = document.getElementById("player");
+            const btnEl = document.getElementById("btnPlay");
+            if (btnEl && audio) {
+                btnEl.innerHTML = `<i class="fa-solid ${audio.paused ? 'fa-play' : 'fa-pause'}"></i>`;
+            }
+            renderPlaylist();
+        }
+
+        function renderPlaylist() {
+            const box = document.getElementById("playlistBox");
+            const countEl = document.getElementById("songCount");
+            const audio = document.getElementById("player");
+            if (countEl) countEl.textContent = `${SONGS.length} bài hát`;
+
+            box.innerHTML = SONGS.map((s, i) => {
+                const isCurrent = i === currentSong && audio && audio.src;
+                return `
+                    <button onclick="playSong(${i})" class="w-full text-left p-3.5 rounded-xl border ${isCurrent ? 'bg-purple-50 border-amber-400' : 'border-gray-200 hover:bg-purple-50/60'} flex items-center justify-between gap-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-full ${isCurrent ? 'bg-amber-400 text-purple-950' : 'bg-purple-900 text-amber-400'} text-xs font-bold flex items-center justify-center flex-shrink-0">
+                                ${i + 1}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm text-gray-900 truncate">${s.title}</div>
+                                <div class="text-xs text-gray-500 truncate">${s.artist || "Âm nhạc"}</div>
+                            </div>
+                        </div>
+                        <span class="w-8 h-8 rounded-full bg-gray-100 text-purple-900 flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid ${isCurrent && !audio.paused ? 'fa-pause' : 'fa-play'} text-xs"></i>
+                        </span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function playSong(i) {
+            if (!SONGS.length) return;
+            currentSong = (i + SONGS.length) % SONGS.length;
+            const s = SONGS[currentSong];
+            const audio = document.getElementById("player");
+            if (!audio) return;
+
+            audio.src = s.url;
+            audio.play().then(() => {
+                syncPlayState();
+            }).catch(() => {
+                alert("Không tìm thấy tệp nhạc tại: " + s.url + "\nHãy chép tệp MP3 vào thư mục nhac/ hoặc nhấn 'Chọn nhạc từ máy'.");
+            });
+
+            const titleEl = document.getElementById("songTitle");
+            if (titleEl) titleEl.textContent = s.title;
+            syncPlayState();
+        }
+
+        function toggleSong() {
+            const audio = document.getElementById("player");
+            if (!audio) return;
+            if (!audio.src) return playSong(0);
+            if (audio.paused) {
+                audio.play();
+            } else {
+                audio.pause();
+            }
+            syncPlayState();
+        }
+
+        function nextSong() { playSong(currentSong + 1); }
+        function prevSong() { playSong(currentSong - 1); }
+
+        document.addEventListener("change", (e) => {
+            if (e.target.id === "folderInput" && e.target.files.length) {
+                window.location.href = "index.html#docs";
+            }
+            if (e.target.id === "musicInput" && e.target.files.length) {
+                const picked = Array.from(e.target.files).map(f => ({
+                    title: f.name.replace(/\.[^/.]+$/, ""),
+                    artist: "Tệp nhạc từ máy tính",
+                    url: URL.createObjectURL(f)
+                }));
+                SONGS = [...picked, ...SONGS];
+                renderPlaylist();
+                playSong(0);
+            }
+        });
+
+        document.getElementById("header").innerHTML = window.PART_HEADER || "";
+        document.getElementById("left").innerHTML = window.PART_LEFT || "";
+        document.getElementById("footer").innerHTML = window.PART_FOOTER || "";
+        document.getElementById("nav-music")?.classList.add("active");
+        renderPlaylist();
+    </script>
+</body>
+</html>

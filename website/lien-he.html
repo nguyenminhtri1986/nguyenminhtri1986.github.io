@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên Hệ - Hệ Thống Dữ Liệu Môn Học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .nav-btn.active {
+            background: rgba(255, 193, 7, 0.16);
+            color: #ffc107;
+            border-left: 3px solid #ffc107;
+        }
+        .serif-contact {
+            font-family: 'Times New Roman', Georgia, serif;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 min-h-screen flex flex-col pb-14">
+
+    <div id="header"></div>
+
+    <div class="flex flex-1">
+        <div id="left" class="flex"></div>
+
+        <main id="content" class="flex-1 bg-white px-4 sm:px-8 py-8 sm:py-12">
+            <div class="max-w-3xl mx-auto">
+                <div class="border-t border-b border-gray-200 py-5 text-center">
+                    <h1 class="serif-contact text-2xl sm:text-3xl font-bold tracking-wider text-gray-900 uppercase">
+                        THÔNG TIN LIÊN HỆ
+                    </h1>
+                    <p class="serif-contact italic text-gray-700 text-sm sm:text-base mt-1.5">
+                        Mọi chi tiết xin vui lòng liên hệ
+                    </p>
+                </div>
+
+                <div class="serif-contact mt-9 space-y-4 text-gray-900 text-base sm:text-lg flex flex-col items-center">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-user text-gray-900 w-5 text-center"></i>
+                        <span>Nguyễn Minh Trí</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-location-dot text-gray-900 w-5 text-center"></i>
+                        <span>Trường THPT Nguyễn Bỉnh Khiêm</span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-phone text-gray-900 w-5 text-center"></i>
+                        <a href="tel:0902604456" class="hover:underline">Điện thoại: 0902 604 456</a>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-envelope text-gray-900 w-5 text-center"></i>
+                        <a href="mailto:nguyenminhtri@live.com" class="hover:underline">Email: nguyenminhtri@live.com</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="footer"></div>
+
+    <script src="header.js"></script>
+    <script src="left.js"></script>
+    <script src="footer.js"></script>
+
+    <script>
+        function toggleMenu() {
+            document.getElementById("sidebar")?.classList.toggle("-translate-x-full");
+        }
+
+        document.addEventListener("change", (e) => {
+            if (e.target.id === "folderInput" && e.target.files.length) {
+                window.location.href = "index.html#docs";
+            }
+        });
+
+        document.getElementById("header").innerHTML = window.PART_HEADER || "";
+        document.getElementById("left").innerHTML = window.PART_LEFT || "";
+        document.getElementById("footer").innerHTML = window.PART_FOOTER || "";
+        document.getElementById("nav-contact")?.classList.add("active");
+    </script>
+</body>
+</html>
