@@ -6,7 +6,7 @@
 }
 
 body {
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    font-family: "Times New Roman", Times, serif;
     background-color: #f4f3f8;
     margin: 0;
     padding: 25px 15px;
@@ -26,10 +26,10 @@ body {
 /* Tiêu đề chính trang web */
 h1 {
     text-align: center;
-    font-size: 28px;
+    font-size: 30px;
     margin: 0 0 8px 0;
     text-transform: uppercase;
-    font-weight: 700;
+    font-weight: bold;
     color: #1a052b;
     display: flex;
     align-items: center;
@@ -42,7 +42,7 @@ h1 {
     margin: 0 0 32px 0;
     font-style: italic;
     color: #666;
-    font-size: 15px;
+    font-size: 16px;
 }
 
 /* Cấu trúc các khối nội dung (Section) */
@@ -64,8 +64,8 @@ h1 {
     background-color: #1a052b;
     color: #ffffff;
     padding: 14px 20px;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: bold;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -76,14 +76,14 @@ h1 {
 /* Vùng chứa Google Drive (Chỉ dùng cho phần Lý thuyết) */
 .drive-container {
     width: 100%;
-    height: 320px; /* Cân đối lại chiều cao cho vừa mắt */
+    height: 320px;
     background-color: #faf9fc;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #888;
     font-style: italic;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .drive-container iframe {
@@ -93,13 +93,34 @@ h1 {
     display: block;
 }
 
-/* --- Vùng chứa danh sách Bài tập (Tách riêng để không bị cắt) --- */
+/* --- Vùng chứa danh sách Bài tập có thanh cuộn (khoảng 5 bài) --- */
 .task-list {
-    padding: 20px;
+    padding: 18px 20px;
     background-color: #faf9fc;
     display: flex;
     flex-direction: column;
-    gap: 12px; /* Khoảng cách đều giữa các bài */
+    gap: 12px;
+    max-height: 365px; /* Vừa khoảng 5 dòng bài tập */
+    overflow-y: auto;
+}
+
+/* Tùy chỉnh thanh cuộn cho gọn đẹp */
+.task-list::-webkit-scrollbar {
+    width: 8px;
+}
+
+.task-list::-webkit-scrollbar-track {
+    background: #f0ecf5;
+    border-radius: 10px;
+}
+
+.task-list::-webkit-scrollbar-thumb {
+    background: #b8acc9;
+    border-radius: 10px;
+}
+
+.task-list::-webkit-scrollbar-thumb:hover {
+    background: #8f7fa6;
 }
 
 .task-item {
@@ -107,13 +128,14 @@ h1 {
     justify-content: space-between;
     align-items: center;
     background-color: #ffffff;
-    padding: 14px 20px;
+    padding: 13px 18px;
     border: 1px solid #ece8f2;
     border-left: 4px solid #28a745;
     border-radius: 8px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
     transition: all 0.25s ease;
     gap: 15px;
+    flex-shrink: 0;
 }
 
 .task-item:hover {
@@ -123,8 +145,8 @@ h1 {
 }
 
 .task-title {
-    font-weight: 600;
-    font-size: 15.5px;
+    font-weight: bold;
+    font-size: 16px;
     color: #222;
     flex: 1;
 }
@@ -133,7 +155,7 @@ h1 {
     display: flex;
     align-items: center;
     gap: 10px;
-    flex-shrink: 0; /* Giữ nút không bị co ép khi tiêu đề dài */
+    flex-shrink: 0;
 }
 
 .btn-custom {
@@ -142,8 +164,8 @@ h1 {
     justify-content: center;
     gap: 7px;
     padding: 8px 15px;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: bold;
     text-decoration: none;
     border-radius: 6px;
     transition: all 0.2s ease;
@@ -180,8 +202,8 @@ h1 {
 }
 
 .row-title {
-    font-size: 15.5px; 
-    font-weight: 700;
+    font-size: 16px; 
+    font-weight: bold;
     text-transform: uppercase;
     color: #1a052b;
 }
@@ -197,8 +219,8 @@ h1 {
     gap: 7px;
     padding: 8px 16px;
     color: white;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: bold;
     border-radius: 6px;
     text-decoration: none;
     transition: all 0.2s;
@@ -218,7 +240,7 @@ h1 {
         padding: 20px 15px;
     }
     h1 {
-        font-size: 22px;
+        font-size: 24px;
     }
     .task-item, .row {
         flex-direction: column;
@@ -234,5 +256,8 @@ h1 {
     }
     .drive-container {
         height: 240px; 
+    }
+    .task-list {
+        max-height: 420px;
     }
 }
