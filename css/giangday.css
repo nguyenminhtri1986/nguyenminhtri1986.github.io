@@ -144,7 +144,7 @@ h1 {
         justify-content: flex-end;
     }
     .drive-container {
-        height: 350px; 
+        height: auto; 
     }
 }
 /* --- CSS tùy chỉnh cho phần Bài tập --- */
