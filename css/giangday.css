@@ -1,125 +1,89 @@
 @charset "utf-8";
 /* CSS Document */
 
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: "Times New Roman", Times, serif;
-    background-color: #f5f4f8; /* Nền ngoài cùng pha chút xám tím cực nhẹ */
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background-color: #f4f3f8;
     margin: 0;
-    padding: 20px;
+    padding: 25px 15px;
     color: #333;
+    line-height: 1.5;
 }
 
 .container {
-    max-width: 1000px; 
+    max-width: 960px; 
     margin: 0 auto;
     background-color: #ffffff; 
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(26, 5, 43, 0.1); /* Bóng đổ ngả màu tím đen */
+    padding: 35px 40px;
+    border-radius: 14px;
+    box-shadow: 0 6px 24px rgba(26, 5, 43, 0.08);
 }
 
 /* Tiêu đề chính trang web */
 h1 {
     text-align: center;
-    font-size: 30px;
-    padding: 10px 0;
-    margin-bottom: 5px;
+    font-size: 28px;
+    margin: 0 0 8px 0;
     text-transform: uppercase;
-    font-weight: bold;
-    color: #1a052b; /* Màu tím đen sâu thẳm */
+    font-weight: 700;
+    color: #1a052b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }
 
 .description {
     text-align: center;
-    margin-bottom: 35px;
+    margin: 0 0 32px 0;
     font-style: italic;
-    color: #555;
-    font-family: Arial, sans-serif;
+    color: #666;
     font-size: 15px;
 }
 
 /* Cấu trúc các khối nội dung (Section) */
 .section {
-    margin-bottom: 35px;
-    border: 1px solid #d8d2e0; /* Viền mờ dịu */
-    border-radius: 8px; 
+    margin-bottom: 28px;
+    border: 1px solid #e0dae8;
+    border-radius: 10px; 
     overflow: hidden; 
     background-color: #ffffff;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.section:last-child {
+    margin-bottom: 0;
 }
 
 /* Thanh tiêu đề nền Tím Đậm Đen */
 .section-header {
-    background-color: #1a052b; /* Màu tím đen trầm (Rất tối, gần như đen nhưng có ánh tím) */
+    background-color: #1a052b;
     color: #ffffff;
-    padding: 14px 18px;
-    font-size: 16px;
-    font-weight: bold;
-    font-family: Arial, sans-serif;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 10px;
     letter-spacing: 0.5px;
-}
-
-/* Hàng nội dung cho các nút bấm */
-.row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 18px;
-    border-top: 1px solid #d8d2e0;
-}
-
-.row:first-child {
-    border-top: none; 
-}
-
-.row:nth-child(even) {
-    background-color: #faf9fc; /* Nền hàng chẵn rất dịu */
-}
-
-.row-title {
-    flex-grow: 1;
-    font-size: 16px; 
-    font-weight: bold;
     text-transform: uppercase;
-    color: #1a052b; /* Chữ tiêu đề màu tím đen */
 }
 
-/* Thiết kế nút bấm */
-.btn-group {
-    display: flex;
-    gap: 12px;
-}
-
-.btn {
-    padding: 9px 18px;
-    border: none;
-    cursor: pointer;
-    color: white;
-    font-size: 14px;
-    font-family: Arial, sans-serif;
-    font-weight: bold;
-    border-radius: 4px;
-    text-decoration: none;
-    transition: all 0.2s;
-}
-
-.btn:hover {
-    opacity: 0.85;
-    transform: translateY(-1px); 
-}
-
-/* Màu nút bấm mặc định */
-.btn-green { background-color: #28a745; }
-.btn-blue { background-color: #007bff; }
-
-/* Vùng chứa Google Drive */
+/* Vùng chứa Google Drive (Chỉ dùng cho phần Lý thuyết) */
 .drive-container {
     width: 100%;
-    height: 400px; 
+    height: 320px; /* Cân đối lại chiều cao cho vừa mắt */
     background-color: #faf9fc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-style: italic;
+    font-size: 14px;
 }
 
 .drive-container iframe {
@@ -129,104 +93,146 @@ h1 {
     display: block;
 }
 
-/* TỐI ƯU CHO ĐIỆN THOẠI DI ĐỘNG */
-@media (max-width: 600px) {
-    .container {
-        padding: 15px;
-    }
-    .row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 15px;
-    }
-    .btn-group {
-        width: 100%;
-        justify-content: flex-end;
-    }
-    .drive-container {
-        height: auto; 
-    }
+/* --- Vùng chứa danh sách Bài tập (Tách riêng để không bị cắt) --- */
+.task-list {
+    padding: 20px;
+    background-color: #faf9fc;
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* Khoảng cách đều giữa các bài */
 }
-/* --- CSS tùy chỉnh cho phần Bài tập --- */
+
 .task-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #f8f9fa;
-    padding: 12px 20px;
+    background-color: #ffffff;
+    padding: 14px 20px;
+    border: 1px solid #ece8f2;
     border-left: 4px solid #28a745;
     border-radius: 8px;
-    margin-top: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+    transition: all 0.25s ease;
+    gap: 15px;
 }
 
 .task-item:hover {
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 5px 14px rgba(26, 5, 43, 0.08);
+    border-color: #d5cde0;
 }
 
 .task-title {
     font-weight: 600;
-    font-size: 16px;
-    color: #333;
+    font-size: 15.5px;
+    color: #222;
+    flex: 1;
+}
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0; /* Giữ nút không bị co ép khi tiêu đề dài */
 }
 
 .btn-custom {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    font-size: 14px;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 15px;
+    font-size: 13.5px;
     font-weight: 600;
     text-decoration: none;
     border-radius: 6px;
-    transition: all 0.3s ease;
-    margin-left: 10px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
 }
 
 .btn-do {
     background-color: #28a745;
     color: #fff;
-    border: 1px solid #28a745;
 }
 
 .btn-do:hover {
     background-color: #218838;
-    border-color: #1e7e34;
-    color: #fff;
-    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.4);
-    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(40, 167, 69, 0.35);
 }
 
 .btn-view {
     background-color: #1976D2;
     color: #fff;
-    border: 1px solid #1976D2;
 }
 
 .btn-view:hover {
     background-color: #1565C0;
-    border-color: #0D47A1;
-    color: #fff;
-    box-shadow: 0 4px 8px rgba(25, 118, 210, 0.4);
-    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(25, 118, 210, 0.35);
 }
 
-@media (max-width: 600px) {
-    .task-item {
+/* Hàng nội dung cho phần Sản phẩm học tập */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background-color: #faf9fc;
+}
+
+.row-title {
+    font-size: 15.5px; 
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #1a052b;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    color: white;
+    font-size: 13.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px); 
+}
+
+.btn-green { background-color: #28a745; }
+.btn-blue { background-color: #1976D2; }
+
+/* TỐI ƯU CHO ĐIỆN THOẠI DI ĐỘNG */
+@media (max-width: 680px) {
+    .container {
+        padding: 20px 15px;
+    }
+    h1 {
+        font-size: 22px;
+    }
+    .task-item, .row {
         flex-direction: column;
         align-items: flex-start;
-        gap: 15px;
+        gap: 12px;
     }
-    .task-actions {
+    .task-actions, .btn-group {
         width: 100%;
-        display: flex;
-        gap: 10px;
     }
-    .btn-custom {
-        margin-left: 0;
+    .btn-custom, .btn {
         flex: 1;
         justify-content: center;
+    }
+    .drive-container {
+        height: 240px; 
     }
 }
