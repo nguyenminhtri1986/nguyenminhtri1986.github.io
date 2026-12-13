@@ -1,0 +1,75 @@
+name: Auto Update danhsach.js
+
+on:
+  push:
+    paths:
+      - 'tai-lieu-tham-khao/**'
+      - '!tai-lieu-tham-khao/danhsach.js'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-danhsach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate tai-lieu-tham-khao/danhsach.js
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+
+          const rootDir = path.join(process.cwd(), "tai-lieu-tham-khao");
+          const outFile = path.join(rootDir, "danhsach.js");
+          fs.mkdirSync(rootDir, { recursive: true });
+
+          const files = [];
+
+          function formatSize(bytes) {
+            const kb = Math.max(1, Math.round(bytes / 1024));
+            return kb >= 1024 ? (kb / 1024).toFixed(1) + " MB" : kb + " KB";
+          }
+
+          function walk(absDir, relDir) {
+            const entries = fs.readdirSync(absDir, { withFileTypes: true })
+              .filter(d => !d.name.startsWith(".") && d.name !== "danhsach.js")
+              .sort((a, b) => a.name.localeCompare(b.name, "vi"));
+
+            for (const entry of entries) {
+              const absPath = path.join(absDir, entry.name);
+              const nextRel = relDir ? `${relDir}/${entry.name}` : entry.name;
+              if (entry.isDirectory()) {
+                walk(absPath, nextRel);
+              } else if (entry.isFile()) {
+                const stat = fs.statSync(absPath);
+                files.push({
+                  name: entry.name,
+                  folder: relDir,
+                  url: "tai-lieu-tham-khao/" + (relDir ? `${relDir}/` : "") + entry.name,
+                  size: formatSize(stat.size)
+                });
+              }
+            }
+          }
+
+          walk(rootDir, "");
+
+          const jsText = "window.TAI_LIEU_THAM_KHAO_DATA = " + JSON.stringify({ files }, null, 2) + ";\n";
+          fs.writeFileSync(outFile, jsText, "utf8");
+          '
+
+      - name: Commit and push tai-lieu-tham-khao/danhsach.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tai-lieu-tham-khao/danhsach.js
+          if git diff --staged --quiet; then
+            echo "No changes to tai-lieu-tham-khao/danhsach.js"
+          else
+            git commit -m "chore: auto update tai-lieu-tham-khao/danhsach.js"
+            git push
+          fi
