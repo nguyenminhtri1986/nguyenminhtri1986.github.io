@@ -154,12 +154,14 @@
                     const parts = relPath.split("/").filter(Boolean);
                     const name = parts.pop() || "";
                     const folder = parts.join("/");
-                    const encodedPath = item.path.split("/").map(encodeURIComponent).join("/");
+                    const encodedRelPath = relPath.split("/").map(encodeURIComponent).join("/");
 
-                    // Khi mở trực tiếp file:// trên máy tính dùng raw.githubusercontent, khi chạy web dùng đường dẫn tương đối
+                    // Thư mục tai-lieu-tham-khao và tai-lieu-tham-khao.html nằm cùng cấp nên dùng đường dẫn tương đối "./tai-lieu-tham-khao/..."
+                    const localRelativeUrl = `./${GITHUB_CONFIG.folder}/${encodedRelPath}`;
+
                     const url = isLocalFileProtocol
-                        ? `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${encodedPath}`
-                        : item.path;
+                        ? `https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.branch}/${GITHUB_CONFIG.folder}/${encodedRelPath}`
+                        : localRelativeUrl;
 
                     return {
                         name,
@@ -192,9 +194,10 @@
                     const parts = rawPath.split("/").filter(Boolean);
                     const name = parts.pop() || "";
                     const folder = parts.join("/");
+                    const encodedSubPath = [folder, name].filter(Boolean).join("/").split("/").map(encodeURIComponent).join("/");
                     const url = (typeof entry === "object" && entry?.url)
                         ? entry.url
-                        : `${base}/${folder ? folder + "/" : ""}${name}`;
+                        : `./${base}/${encodedSubPath}`;
 
                     return {
                         name,
@@ -391,7 +394,7 @@
                 else if (["zip", "rar", "7z"].includes(ext)) icon = "fa-file-zipper text-yellow-300 bg-yellow-400/15";
                 else if (["png", "jpg", "jpeg", "gif", "webp"].includes(ext)) icon = "fa-file-image text-pink-400 bg-pink-500/15";
 
-                const safeUrl = f.url.startsWith("http") ? f.url : encodeURI(f.url);
+                const safeUrl = f.url;
                 const metaFolder = f.folder || GITHUB_CONFIG.folder;
 
                 container.innerHTML += `
