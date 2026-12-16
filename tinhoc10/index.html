@@ -412,15 +412,22 @@
 
                 const safeUrl = f.url;
                 const metaFolder = f.folder || GITHUB_CONFIG.folder;
+                const isHtmlFile = ["html", "htm"].includes(ext);
 
-                // Nếu là tệp web .html (ví dụ bài trắc nghiệm ôn tập), cho phép mở trực tiếp hoặc xem
-                const primaryBtnHtml = ["html", "htm"].includes(ext)
+                // Nếu là tệp web .html (ví dụ bài trắc nghiệm ôn tập), chỉ hiển thị nút Mở trang và ẩn nút tải về
+                const primaryBtnHtml = isHtmlFile
                     ? `<a href="${safeUrl}" class="text-xs font-bold bg-amber-400 text-purple-950 hover:bg-amber-300 px-3 py-1.5 rounded-lg transition inline-flex items-center gap-1">
                             <i class="fa-solid ${actionIcon}"></i> ${actionLabel}
                        </a>`
                     : `<button onclick="previewFile('${encodeURIComponent(f.name)}', '${encodeURIComponent(safeUrl)}', '${ext}')" class="text-xs font-bold bg-amber-400 text-purple-950 hover:bg-amber-300 px-3 py-1.5 rounded-lg transition cursor-pointer">
                             <i class="fa-solid ${actionIcon}"></i> ${actionLabel}
                        </button>`;
+
+                const downloadBtnHtml = isHtmlFile
+                    ? ""
+                    : `<a href="${safeUrl}" download="${f.name}" target="_blank" rel="noopener" class="text-xs font-semibold bg-white/10 text-purple-100 hover:bg-white/20 px-2.5 py-1.5 rounded-lg transition" title="Tải về">
+                            <i class="fa-solid fa-download"></i>
+                       </a>`;
 
                 container.innerHTML += `
                     <div class="bg-[#180b29] border border-purple-800/80 hover:border-amber-400/70 rounded-xl p-4 flex flex-col justify-between shadow transition">
@@ -438,9 +445,7 @@
                         </div>
                         <div class="mt-4 pt-3 border-t border-purple-900 flex items-center justify-end gap-2">
                             ${primaryBtnHtml}
-                            <a href="${safeUrl}" download="${f.name}" target="_blank" rel="noopener" class="text-xs font-semibold bg-white/10 text-purple-100 hover:bg-white/20 px-2.5 py-1.5 rounded-lg transition" title="Tải về">
-                                <i class="fa-solid fa-download"></i>
-                            </a>
+                            ${downloadBtnHtml}
                         </div>
                     </div>
                 `;
