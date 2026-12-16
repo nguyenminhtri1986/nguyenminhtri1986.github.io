@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn tập Kiểm tra Cuối Học Kì I - Tin học 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .option-label:has(input:checked) {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased pb-16">
+
+    <!-- Thanh tiêu đề cố định -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h1 class="text-base sm:text-lg font-extrabold text-slate-900">
+                    ÔN TẬP CUỐI HỌC KÌ I – TIN HỌC 10
+                </h1>
+            </div>
+
+            <!-- Thanh công cụ hành động (chỉ hiện sau khi điền xong thông tin) -->
+            <div id="header-actions" class="hidden flex items-center gap-2 sm:gap-3">
+                <div id="progress-badge" class="bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold">
+                    Đã chọn: <span id="answered-count">0</span>/65 câu
+                </div>
+                <button onclick="resetAll()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i> Làm lại
+                </button>
+                <button id="submit-btn" onclick="gradeQuiz()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-check-double"></i> Nộp bài
+                </button>
+            </div>
+        </div>
+
+        <!-- Thanh thông tin trang hiện tại -->
+        <div id="filter-bar" class="hidden bg-slate-100/80 border-t border-slate-200">
+            <div class="max-w-5xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs sm:text-sm font-semibold text-slate-700 flex items-center gap-2">
+                    <span class="bg-blue-600 text-white px-2.5 py-0.5 rounded-md">Trang <span id="current-page-label">1</span> / <span id="total-pages-label">13</span></span>
+                    <span id="page-section-label" class="text-slate-600">Phần I: Trắc nghiệm nhiều lựa chọn (5 câu/trang • Câu hỏi đã được trộn ngẫu nhiên)</span>
+                </div>
+                <div id="page-dots" class="flex flex-wrap gap-1"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-4xl mx-auto px-4 pt-6 sm:pt-8 space-y-6">
+
+        <!-- BƯỚC 1: Nhập thông tin học sinh -->
+        <section id="student-info-section" class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-sm">
+            <div class="pb-4 mb-5 border-b border-slate-100">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-user-graduate text-blue-600"></i> THÔNG TIN HỌC SINH
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-6 gap-4">
+                <div class="sm:col-span-4">
+                    <label for="student-name" class="block text-xs font-semibold text-slate-700 mb-1.5">Họ và tên <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="student-dob" class="block text-xs font-semibold text-slate-700 mb-1.5">Ngày sinh <span class="text-rose-500">*</span></label>
+                    <input type="date" id="student-dob" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="student-class" class="block text-xs font-semibold text-slate-700 mb-1.5">Lớp <span class="text-rose-500">*</span></label>
+                    <input type="text" id="student-class" placeholder="Ví dụ: 10A1" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="student-stt" class="block text-xs font-semibold text-slate-700 mb-1.5">STT trên vnEdu <span class="text-rose-500">*</span></label>
+                    <input type="number" id="student-stt" min="1" max="60" placeholder="Ví dụ: 01" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="student-phone" class="block text-xs font-semibold text-slate-700 mb-1.5">Số điện thoại <span class="text-slate-400 font-normal">(nếu có)</span></label>
+                    <input type="tel" id="student-phone" placeholder="Ví dụ: 0912345678" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                </div>
+            </div>
+
+            <div id="start-btn-wrapper" class="mt-6 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-blue-500 mr-1"></i> Nhập đủ các mục có dấu (<span class="text-rose-500 font-bold">*</span>) để bắt đầu làm 65 câu hỏi trắc nghiệm.</span>
+                <button onclick="startQuiz()" class="w-full sm:w-auto px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                    <i class="fa-solid fa-play"></i> Bắt đầu làm bài
+                </button>
+            </div>
+
+            <!-- Trạng thái gửi Google Sheet -->
+            <div id="sync-status" class="hidden mt-4 p-3.5 rounded-xl text-xs sm:text-sm flex items-center gap-2.5"></div>
+        </section>
+
+        <!-- BƯỚC 2: Khu vực làm bài trắc nghiệm (5 câu/trang) -->
+        <section id="quiz-wrapper" class="hidden space-y-5">
+            <div id="page-banner" class="bg-gradient-to-r from-blue-700 to-indigo-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 id="page-title" class="text-base sm:text-lg font-extrabold">PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN</h2>
+                    <p id="page-subtitle" class="text-xs sm:text-sm text-blue-100 mt-0.5">Chọn một phương án đúng nhất cho mỗi câu hỏi.</p>
+                </div>
+                <span id="page-range-badge" class="text-xs font-bold bg-white/20 px-3 py-1.5 rounded-xl">Câu 1 – 5 / 65</span>
+            </div>
+
+            <div id="questions-page-container" class="space-y-4"></div>
+
+            <!-- Thanh điều hướng chuyển trang ở cuối danh sách câu hỏi -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <button id="prev-page-btn" onclick="changePage(-1)" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Trang trước
+                </button>
+                <span class="text-xs sm:text-sm font-semibold text-slate-600">
+                    Trang <span id="bottom-current-page" class="text-blue-700 font-bold">1</span> / <span id="bottom-total-pages">13</span>
+                </span>
+                <div class="flex items-center gap-2">
+                    <button id="next-page-btn" onclick="changePage(1)" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        Trang tiếp <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <button id="bottom-submit-btn" onclick="gradeQuiz()" class="hidden px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i> Hoàn thành & Nộp bài
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hộp thông báo kết quả & Xác nhận lưu điểm -->
+        <div id="result-banner" class="hidden bg-white border-2 border-emerald-500 rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500 text-xl"></i> Kết quả làm bài ôn tập
+                    </h2>
+                    <p id="result-student-info" class="text-xs font-medium text-blue-700 mt-1"></p>
+                    <p id="result-detail" class="text-sm text-slate-700 mt-1.5"></p>
+                </div>
+                <div class="text-center bg-emerald-50 px-5 py-2.5 rounded-xl border border-emerald-200 shrink-0">
+                    <div class="text-xs text-emerald-700 font-medium">Tổng số câu/ý đúng</div>
+                    <div id="final-score" class="text-2xl font-extrabold text-emerald-700">0 / 110</div>
+                </div>
+            </div>
+
+            <!-- Khung xác nhận đồng ý lưu kết quả hoặc làm lại -->
+            <div id="confirm-save-box" class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+                <div class="text-xs sm:text-sm text-slate-800">
+                    <strong class="text-amber-800"><i class="fa-solid fa-circle-question"></i> Xác nhận nộp điểm:</strong> Bạn có đồng ý lưu kết quả này vào hệ thống của giáo viên không? (Nếu chưa hài lòng, bạn có thể bấm <strong>Làm lại</strong> để trộn đề mới).
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0 w-full sm:w-auto justify-end">
+                    <button onclick="resetAll()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> Làm lại
+                    </button>
+                    <button id="confirm-save-btn" onclick="confirmAndSaveResult()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Đồng ý & Lưu kết quả
+                    </button>
+                </div>
+            </div>
+
+            <!-- Khung thông báo ghi nhận sau khi lưu & Nút ôn tập tiếp -->
+            <div id="post-save-actions" class="hidden pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-blue-50/70 p-4 rounded-xl border border-blue-200">
+                <div class="text-xs sm:text-sm text-slate-800">
+                    <strong class="text-blue-800"><i class="fa-solid fa-circle-check text-emerald-600"></i> Hệ thống đã ghi nhận bài làm của bạn!</strong> Bạn có thể tiếp tục luyện tập với bộ câu hỏi mới được trộn ngẫu nhiên.
+                </div>
+                <button onclick="resetAll()" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center">
+                    <i class="fa-solid fa-rotate-right"></i> Ôn tập tiếp (Trộn đề mới)
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Hộp thông báo Toast -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 max-w-sm">
+        <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script>
+        // Đường dẫn Web App Google Apps Script đã được tích hợp sẵn
+        const DEFAULT_GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzlSrmNYxQ3ivVbBlzJSoIm8PD3mVgn-4ckR9Al9xODwy1F64xkK3gYWAxxGvJvhxkJ5Q/exec";
+
+        // Dữ liệu 50 câu trắc nghiệm nhiều lựa chọn (hoàn chỉnh đầy đủ ngữ cảnh & dữ liệu cho học sinh làm bài)
+        const mcqData = [
+            // CHỦ ĐỀ 1 (Câu 1 - 10)
+            { id: 1, topic: 1, lesson: "Bài 1", q: "Khi học sinh nhập điểm kiểm tra các môn từ bàn phím, máy tính tính điểm trung bình rồi hiển thị kết quả lên màn hình. Hoạt động đó thể hiện quá trình xử lí thông tin của máy tính gồm 03 bước theo đúng thứ tự nào sau đây?", opts: ["Xử lí dữ liệu → Tiếp nhận dữ liệu → Đưa ra kết quả", "Tiếp nhận dữ liệu → Xử lí dữ liệu → Đưa ra kết quả", "Tiếp nhận dữ liệu → Đưa ra kết quả → Xử lí dữ liệu", "Đưa ra kết quả → Tiếp nhận dữ liệu → Xử lí dữ liệu"], ans: 1 },
+            { id: 2, topic: 1, lesson: "Bài 1", q: "Trong bước đầu tiên của quá trình xử lí thông tin (Tiếp nhận dữ liệu), máy tính thu nhận dữ liệu từ thế giới bên ngoài thông qua nhóm thiết bị nào sau đây?", opts: ["Bàn phím, máy quét, cảm biến", "Màn hình, loa, máy in", "Loa, máy chiếu, tai nghe", "Máy in, màn hình"], ans: 0 },
+            { id: 3, topic: 1, lesson: "Bài 1", q: "Khi lưu trữ bảng điểm trên máy tính, con số '8.5' được ghi nhận trong tệp dữ liệu, còn nhận xét 'Học sinh đạt điểm Giỏi môn Tin học' là ý nghĩa rút ra từ con số đó. Phát biểu nào sau đây phân biệt đúng dữ liệu và thông tin?", opts: ["Dữ liệu là ý nghĩa của thông tin", "Dữ liệu là thông tin đã được đưa vào máy tính để máy tính nhận biết và xử lí được; thông tin là ý nghĩa của dữ liệu", "Thông tin và dữ liệu không có mối liên hệ với nhau", "Một thông tin chỉ có thể biểu diễn bằng duy nhất một kiểu dữ liệu"], ans: 1 },
+            { id: 4, topic: 1, lesson: "Bài 1", q: "Một bản báo cáo thời tiết bị thiếu mất dữ liệu về lượng mưa và tốc độ gió khiến người đọc không thể xác định được có bão hay không. Tình huống này minh hoạ cho tính toàn vẹn của thông tin ở điểm nào?", opts: ["Dữ liệu không đầy đủ làm thông tin sai lệch hoặc không xác định được", "Dữ liệu càng ít thì thông tin càng chính xác", "Thông tin không phụ thuộc vào độ đầy đủ của dữ liệu", "Dữ liệu thiếu vẫn luôn cho kết quả đúng"], ans: 0 },
+            { id: 5, topic: 1, lesson: "Bài 1", q: "Trong bộ nhớ máy tính, các kí tự và số đều được mã hoá thành dãy bit (0 và 1), nhưng máy tính không truy cập từng bit riêng lẻ mà truy cập theo nhóm 8 bit. Đơn vị dữ liệu nhỏ nhất mà máy tính truy cập được là:", opts: ["Bit", "Byte (B)", "Kilobyte (KB)", "Megabyte (MB)"], ans: 1 },
+            { id: 6, topic: 1, lesson: "Bài 1", q: "Một tệp tài liệu học tập có dung lượng 2 MB. Dựa vào quy tắc quy đổi đơn vị lưu trữ dữ liệu trong máy tính, 1 Byte bằng bao nhiêu bit và hai đơn vị đo lượng dữ liệu liên tiếp hơn kém nhau bao nhiêu lần?", opts: ["1 Byte = 8 bit; hơn kém nhau 1024 lần", "1 Byte = 8 bit; hơn kém nhau 1000 lần", "1 Byte = 4 bit; hơn kém nhau 1024 lần", "1 Byte = 16 bit; hơn kém nhau 100 lần"], ans: 0 },
+            { id: 7, topic: 1, lesson: "Bài 2", q: "Một chiếc robot hút bụi có thể tự lập bản đồ căn phòng, tránh vật cản, tự quay về trạm sạc khi hết pin và kết nối với điện thoại qua Wi-Fi. Đặc điểm nào sau đây mô tả đúng về thiết bị thông minh như robot trên?", opts: ["Hoạt động tự chủ ở mức độ nhất định nhờ phần mềm điều khiển cài sẵn, tương tác tự động qua mạng không dây và một số tích hợp AI", "Chỉ hoạt động bằng cơ học không cần phần mềm điều khiển", "Không bao giờ kết nối được với Bluetooth hoặc Wi-Fi", "Chỉ dùng để lưu trữ giấy tờ truyền thống"], ans: 0 },
+            { id: 8, topic: 1, lesson: "Bài 2", q: "Trong nhà máy thông minh thời đại Cách mạng công nghiệp lần thứ tư (4.0), cảm biến thu thập dữ liệu dây chuyền sản xuất đưa lên hệ thống ảo để phân tích và điều khiển ngược lại máy móc thực tế. Những công nghệ cốt lõi nào đã làm mờ ranh giới giữa hệ thống thực và hệ thống ảo?", opts: ["AI, IoT, Điện toán đám mây (Cloud Computing), Dữ liệu lớn (Big Data)", "Động cơ hơi nước và cơ khí hoá", "Điện năng và dây chuyền sản xuất hàng loạt", "Máy đánh chữ cơ học"], ans: 0 },
+            { id: 9, topic: 1, lesson: "Bài 2", q: "Sự phát triển của ngành Tin học qua nhiều thập kỉ đã mang lại những công cụ nền tảng cho đời sống hiện đại. Nhóm nào sau đây gồm các thành tựu nổi bật của Tin học?", opts: ["Hệ điều hành; Mạng và Internet; Ngôn ngữ lập trình bậc cao; Hệ quản trị CSDL; AI và dữ liệu lớn", "Máy kéo hơi nước và đầu máy xe lửa", "Kính viễn vọng quang học", "Lò luyện kim thủ công"], ans: 0 },
+            { id: 10, topic: 1, lesson: "Bài 7", q: "Học sinh sử dụng điện thoại thông minh như một Trợ thủ số cá nhân (PDA) để xem lịch học, đặt báo thức, ghi chú bài tập và lưu tệp PDF vào thư mục 'Tin_hoc_10' nằm trong bộ nhớ máy. Tệp tin trên thiết bị di động được quản lí theo cấu trúc nào?", opts: ["Cấu trúc phân cấp hình cây (Thư mục gốc → Thư mục con → Tệp)", "Cấu trúc vòng tròn khép kín", "Cấu trúc bảng tuần hoàn", "Lưu trữ ngẫu nhiên không có thư mục"], ans: 0 },
+
+            // CHỦ ĐỀ 2 (Câu 11 - 20)
+            { id: 11, topic: 2, lesson: "Bài 8", q: "Phòng thực hành Tin học của một trường THPT có 40 máy tính được kết nối với nhau để chia sẻ tài liệu và máy in nội bộ. Mạng máy tính này là mạng cục bộ (LAN) với đặc điểm nào sau đây?", opts: ["Quy mô toàn cầu, không thuộc quyền sở hữu của riêng ai", "Phạm vi nhỏ (gia đình, cơ quan, trường học, toà nhà) và có chủ sở hữu xác định", "Chỉ kết nối qua vệ tinh địa tĩnh", "Chỉ gồm duy nhất 1 máy tính độc lập"], ans: 1 },
+            { id: 12, topic: 2, lesson: "Bài 8", q: "Để kết nối các máy tính bàn và điện thoại trong cùng một hộ gia đình thành một mạng cục bộ (LAN), người dùng thường kết nối trực tiếp qua nhóm thiết bị nào sau đây?", opts: ["Hub, Switch, điểm truy cập không dây (Wi-Fi)", "Cáp quang xuyên đại dương", "Bộ định tuyến vệ tinh quốc tế", "Máy in laser"], ans: 0 },
+            { id: 13, topic: 2, lesson: "Bài 8", q: "Để máy tính trong mạng LAN của gia đình có thể truy cập được các trang web trên mạng toàn cầu Internet, hệ thống cần kết nối thông qua thiết bị và đơn vị nào?", opts: ["Bộ định tuyến (Router) qua nhà cung cấp dịch vụ Internet (Viettel, FPT, VNPT...)", "Chỉ dùng dây cáp USB nối trực tiếp các máy trên toàn thế giới", "Chỉ dùng sóng Bluetooth tầm ngắn", "Ổ đĩa CD-ROM"], ans: 0 },
+            { id: 14, topic: 2, lesson: "Bài 8", q: "Nhóm học sinh cùng mở trình duyệt web, sử dụng Google Docs để soạn thảo chung bài thuyết trình và họp nhóm trực tuyến qua Zoom mà không cần cài đặt phần mềm soạn thảo phức tạp lên máy. Các dịch vụ này thuộc mô hình điện toán đám mây nào?", opts: ["SaaS (Software as a service – Cho thuê phần mềm ứng dụng)", "PaaS (Platform as a service – Cho thuê nền tảng)", "IaaS (Infrastructure as a service – Cho thuê hạ tầng)", "PDA (Personal Digital Assistant)"], ans: 0 },
+            { id: 15, topic: 2, lesson: "Bài 8", q: "Một nhóm lập trình viên sử dụng nền tảng bản đồ số của Google và hệ quản trị cơ sở dữ liệu trực tuyến để phát triển ứng dụng tìm đường. Các dịch vụ này thuộc loại hình điện toán đám mây nào?", opts: ["SaaS", "PaaS (Platform as a service)", "IaaS", "LAN"], ans: 1 },
+            { id: 16, topic: 2, lesson: "Bài 8", q: "Thay vì mua thêm ổ cứng vật lí gắn vào máy tính, một học sinh sử dụng dung lượng lưu trữ trực tuyến trên Google Drive và Dropbox để sao lưu toàn bộ ảnh và video học tập. Các dịch vụ lưu trữ hạ tầng này thuộc mô hình nào?", opts: ["IaaS (Infrastructure as a service – Cho thuê hạ tầng)", "SaaS (Software as a service)", "PaaS (Platform as a service)", "IoT (Internet of Things)"], ans: 0 },
+            { id: 17, topic: 2, lesson: "Bài 8", q: "So với việc tự đầu tư mua sắm máy chủ vật lí tốn kém và khó mở rộng dung lượng khi cần, việc thuê dịch vụ điện toán đám mây mang lại lợi ích nổi bật nào sau đây?", opts: ["Tính mềm dẻo và độ sẵn sàng cao; chất lượng cao; kinh tế hơn", "Bắt buộc người dùng tự xây dựng trung tâm dữ liệu tốn kém", "Chỉ sử dụng được khi ngắt kết nối Internet", "Dung lượng cố định không thể mở rộng"], ans: 0 },
+            { id: 18, topic: 2, lesson: "Bài 8", q: "Tại một trang trại hiện đại, các cảm biến độ ẩm đất tự động gửi dữ liệu qua mạng để bật/tắt hệ thống tưới tiêu mà không cần con người thao tác trực tiếp. Mô hình này là ứng dụng của hệ thống nào?", opts: ["Hệ thống IoT (Internet vạn vật)", "Mạng cục bộ nội bộ không có cảm biến", "Phần mềm diệt virus", "Ngôn ngữ lập trình bậc cao"], ans: 0 },
+            { id: 19, topic: 2, lesson: "Bài 9", q: "Một loại mã độc xâm nhập vào máy tính qua lỗ hổng bảo mật mạng, sau đó tự động nhân bản và phát tán sang hàng loạt máy tính khác trong mạng LAN mà không cần người dùng kích hoạt tệp tin nào. Loại phần mềm độc hại này là:", opts: ["Virus", "Worm (Sâu máy tính)", "Trojan (Phần mềm nội gián)", "Windows Defender"], ans: 1 },
+            { id: 20, topic: 2, lesson: "Bài 9 & 10", q: "Để kiểm tra toàn bộ ổ đĩa máy tính nhằm phát hiện phần mềm độc hại, người dùng dùng chế độ Full scan trong Windows Defender; còn để tìm kiếm bài giảng điện tử và sách giáo khoa chính thống của Bộ Giáo dục và Đào tạo, học sinh truy cập địa chỉ nào?", opts: ["https://igiaoduc.vn/", "https://inkscape.org/", "https://python.org/", "https://translate.google.com/"], ans: 0 },
+
+            // CHỦ ĐỀ 3 (Câu 21 - 30)
+            { id: 21, topic: 3, lesson: "Bài 11", q: "Khi tham gia giao tiếp, chia sẻ thông tin và tài nguyên trên không gian mạng, pháp luật và quy tắc ứng xử phân chia các hành vi vi phạm đạo đức, pháp luật, văn hoá thành bao nhiêu nhóm chính?", opts: ["03 nhóm", "04 nhóm", "05 nhóm", "06 nhóm"], ans: 3 },
+            { id: 22, topic: 3, lesson: "Bài 11", q: "Hành vi nào sau đây thuộc nhóm hành vi vi phạm đạo đức, pháp luật và văn hoá khi sử dụng mạng?", opts: ["Đưa tin không phù hợp; công bố thông tin cá nhân/tổ chức chưa được phép; phát tán thư/tin nhắn rác; vi phạm bản quyền; bắt nạt qua mạng; ứng xử thiếu văn hoá", "Sử dụng phần mềm có bản quyền hợp pháp", "Tra cứu học liệu mở trên trang web của Bộ GD&ĐT", "Bảo mật tài khoản cá nhân"], ans: 0 },
+            { id: 23, topic: 3, lesson: "Bài 11", q: "Một tài khoản mạng xã hội đăng bài viết xuyên tạc, vu khống xúc phạm danh dự của cá nhân và tổ chức khác. Hành vi này bị nghiêm cấm tại Điều 12 khoản 2 của văn bản pháp luật nào?", opts: ["Luật Công nghệ thông tin (2006)", "Luật Giao thông đường bộ", "Luật Thương mại", "Bộ luật Lao động"], ans: 0 },
+            { id: 24, topic: 3, lesson: "Bài 11", q: "Một người dùng đăng tải thông tin giả mạo, sai sự thật gây hoang mang dư luận trên mạng xã hội và bị cơ quan chức năng xử phạt hành chính. Việc xử phạt này căn cứ vào Điều 101 khoản 1 của văn bản nào?", opts: ["Nghị định 15/2020/NĐ-CP", "Quy định về kích thước trang in trong đồ hoạ vector", "Quy định về quy tắc đặt tên biến trong Python", "Quy định về đơn vị đo lượng dữ liệu"], ans: 0 },
+            { id: 25, topic: 3, lesson: "Bài 11", q: "Để định hướng hành vi ứng xử văn minh, lành mạnh cho tổ chức và cá nhân trên mạng xã hội, Bộ Thông tin và Truyền thông đã ban hành Bộ Quy tắc ứng xử trên mạng xã hội vào năm 2021 theo văn bản nào?", opts: ["Quyết định 874/QĐ-BTTTT", "Luật An ninh mạng 2018", "Luật Công nghệ thông tin 2006", "Luật Sở hữu trí tuệ"], ans: 0 },
+            { id: 26, topic: 3, lesson: "Bài 11", q: "Một lập trình viên viết ra phần mềm quản lí thư viện trường học và đăng kí bảo hộ quyền tác giả. Theo Luật Sở hữu trí tuệ, quyền tác giả đối với phần mềm này bao gồm hai nhóm quyền nào?", opts: ["Quyền nhân thân và quyền tài sản", "Quyền sở hữu đất đai và quyền thừa kế", "Quyền quản trị mạng và quyền bảo mật", "Quyền phát hành tiền tệ"], ans: 0 },
+            { id: 27, topic: 3, lesson: "Bài 11", q: "Tác giả của một phần mềm học tập có quyền đặt tên cho phần mềm, đứng tên thật trên phần mềm và ngăn cấm người khác tự ý sửa đổi làm sai lệch chức năng phần mềm. Các quyền này thuộc nhóm quyền nào?", opts: ["Quyền nhân thân", "Quyền tài sản", "Quyền miễn trừ", "Quyền quản trị"], ans: 0 },
+            { id: 28, topic: 3, lesson: "Bài 11", q: "Công ty phát hành phần mềm có quyền sao chép, phân phối, cho thuê hoặc làm phiên bản nâng cấp (tác phẩm phái sinh) để thu lợi nhuận. Các quyền này thuộc nhóm quyền nào của quyền tác giả?", opts: ["Quyền nhân thân", "Quyền tài sản", "Quyền cá nhân hoá", "Quyền truy cập"], ans: 1 },
+            { id: 29, topic: 3, lesson: "Bài 11", q: "Bạn Minh mua giấy phép sử dụng (licence) một phần mềm diệt virus chỉ dành cho 01 máy tính cá nhân, sau đó gửi mã kích hoạt cho bạn Nam cài đặt thêm trên máy tính của Nam để dùng chung. Hành vi này được xác định là:", opts: ["Hành vi vi phạm bản quyền", "Hành vi hợp pháp nếu dùng chung với bạn bè", "Hành vi được khuyến khích", "Không vi phạm nếu không bán lấy tiền"], ans: 0 },
+            { id: 30, topic: 3, lesson: "Bài 11", q: "Khi lướt mạng xã hội, thấy một bài viết có nội dung sai sự thật, kích động bạo lực do người lạ đăng tải, nếu người dùng nhấn nút 'Chia sẻ' (Share) bài viết đó lên trang cá nhân thì hành vi này sẽ như thế nào?", opts: ["Cũng bị coi là vi phạm pháp luật", "Hoàn toàn không bị xử lí vì không phải người đăng đầu tiên", "Được miễn trách nhiệm pháp lí", "Chỉ được xem là lỗi kĩ thuật"], ans: 0 },
+
+            // CHỦ ĐỀ 4 (Câu 31 - 40)
+            { id: 31, topic: 4, lesson: "Bài 12", q: "Sau khi thiết kế xong một biểu trưng (logo) bằng phần mềm đồ hoạ vector Inkscape và nhấn tổ hợp phím Ctrl + S để lưu lại phục vụ chỉnh sửa sau này, tệp tin mặc định có phần mở rộng là:", opts: [".svg", ".png", ".py", ".jpg"], ans: 0 },
+            { id: 32, topic: 4, lesson: "Bài 12", q: "Trong phần mềm Inkscape, khi dùng công cụ Select (mũi tên chọn) tác động lên một hình chữ nhật, thao tác nháy chuột lần 1 và nháy chuột lần 2 vào đối tượng lần lượt cho phép thực hiện chức năng nào?", opts: ["Di chuyển/thay đổi kích thước (lần 1) và xoay/nghiêng đối tượng (lần 2)", "Xoay/nghiêng đối tượng (lần 1) và xoá đối tượng (lần 2)", "Tô màu nền (lần 1) và tô màu viền (lần 2)", "Xuất ảnh PNG (lần 1) và lưu tệp SVG (lần 2)"], ans: 0 },
+            { id: 33, topic: 4, lesson: "Bài 12", q: "Khi vẽ nhiều cánh hoa giống hệt nhau trong Inkscape, thay vì vẽ lại từng cánh, người thiết kế chọn một cánh hoa mẫu và nhấn tổ hợp phím nào để nhân bản nhanh đối tượng (Duplicate)?", opts: ["Ctrl + D", "Ctrl + S", "Ctrl + N", "Ctrl + P"], ans: 0 },
+            { id: 34, topic: 4, lesson: "Bài 12", q: "Để tô nền màu vàng (Fill Color) và đặt đường viền màu đỏ (Stroke Color) cho một hình ngôi sao bằng bảng màu nhanh ở phía dưới cửa sổ Inkscape, thao tác đúng là:", opts: ["Nháy chuột vào ô màu (Fill Color); giữ phím Shift + nháy chuột vào ô màu (Stroke Color)", "Giữ phím Shift + nháy chuột vào ô màu (Fill Color); nháy chuột vào ô màu (Stroke Color)", "Nhấn Ctrl + D (Fill Color); nhấn F5 (Stroke Color)", "Nháy đúp chuột vào trang in"], ans: 0 },
+            { id: 35, topic: 4, lesson: "Bài 13", q: "Để vẽ lá cờ Tổ quốc có ngôi sao vàng 5 cánh bằng công cụ tạo hình đa giác/ngôi sao trong Inkscape, người dùng cần điều chỉnh tham số Corners bằng 5. Tham số Corners biểu thị điều gì?", opts: ["Số đỉnh hoặc số cánh", "Bán kính góc bo tròn của hình chữ nhật", "Góc bắt đầu và kết thúc cung tròn", "Độ dày nét vẽ viền"], ans: 0 },
+            { id: 36, topic: 4, lesson: "Bài 13", q: "Khi mở hộp thoại Fill and Stroke (Ctrl + Shift + F) trong Inkscape để tinh chỉnh màu tô, màu viền và độ dày/nét đứt của đường viền, người dùng làm việc với 03 thẻ chức năng nào?", opts: ["Fill, Stroke paint, Stroke style", "Page, Drawing, Selection", "Union, Difference, Intersection", "File, Edit, View"], ans: 0 },
+            { id: 37, topic: 4, lesson: "Bài 13", q: "Khi thiết kế hiệu ứng bóng mờ hoặc làm cho một đám mây nhìn xuyên thấu thấy nền trời phía sau trong Inkscape, người dùng giảm giá trị Opacity / Alpha (A). Giá trị này điều chỉnh thuộc tính nào?", opts: ["Độ trong suốt của đối tượng", "Số đỉnh của ngôi sao", "Kích thước trang in", "Khoảng cách giữa các dòng văn bản"], ans: 0 },
+            { id: 38, topic: 4, lesson: "Bài 13", q: "Từ các hình tròn và hình chữ nhật cơ bản, người thiết kế có thể ghép cắt để tạo ra hình trăng khuyết hoặc đám mây bằng các lệnh trong bảng chọn Path. Bảng chọn Path của Inkscape gồm 06 phép ghép đối tượng nào?", opts: ["Phép hợp (Union), phép hiệu (Difference), phép giao (Intersection), phép hiệu đối xứng (Exclusion), phép chia (Division), phép cắt (Cut Path)", "Cộng, trừ, nhân, chia, luỹ thừa, lấy dư", "Nhóm, bỏ nhóm, xoay, lật ngang, lật dọc, nhân bản", "Mở tệp, lưu tệp, xuất ảnh, in ấn, đóng tệp, thoát"], ans: 0 },
+            { id: 39, topic: 4, lesson: "Bài 14", q: "Khi dùng công cụ Pen vẽ một đối tượng dạng đường (Path) trong Inkscape, đường vẽ được tạo thành từ các đoạn nối bởi các điểm neo (nodes). Hai loại điểm neo của đối tượng đường là:", opts: ["Điểm neo trơn (smooth node – hình vuông/tròn) và điểm neo góc (corner node – hình thoi)", "Điểm neo đầu và điểm neo cuối", "Điểm neo màu đỏ và điểm neo màu xanh", "Điểm neo thẳng và điểm neo nghiêng"], ans: 0 },
+            { id: 40, topic: 4, lesson: "Bài 14 & 15", q: "Để tạo dòng chữ 'CHÀO MỪNG' uốn lượn theo một cung tròn có sẵn và sau đó xuất toàn bộ thiết kế sang tệp ảnh điểm ảnh .png đưa vào bài trình chiếu, ta dùng cặp lệnh nào sau đây?", opts: ["Text / Put on Path và File / Export PNG Image", "Object / Group và Object / Ungroup", "Path / Union và Path / Difference", "File / New File và Run / Run module"], ans: 0 },
+
+            // CHỦ ĐỀ 5 (Câu 41 - 50)
+            { id: 41, topic: 5, lesson: "Bài 16", q: "So với ngôn ngữ máy chỉ gồm các dãy bit 0 và 1 khó nhớ, ngôn ngữ lập trình bậc cao (như Python, C++, Java) có đặc điểm gì và cần công cụ gì để máy tính thực thi được chương trình?", opts: ["Các câu lệnh viết gần ngôn ngữ tự nhiên; cần chương trình dịch chuyển đổi sang ngôn ngữ máy", "Viết bằng dãy bit 0 và 1; máy tính chạy trực tiếp không cần chương trình dịch", "Chỉ gồm các biểu tượng hình học; cần phần mềm Inkscape để chạy", "Chỉ chạy trên điện thoại di động"], ans: 0 },
+            { id: 42, topic: 5, lesson: "Bài 16", q: "Ngôn ngữ lập trình Python hiện được dùng rộng rãi trong giáo dục phổ thông, nghiên cứu khoa học và trí tuệ nhân tạo. Ngôn ngữ này do ai đề xuất và ra mắt vào năm nào?", opts: ["Guido van Rossum, người Hà Lan, ra mắt năm 1991", "Bill Gates, năm 1985", "Tim Berners-Lee, năm 1990", "Alan Turing, năm 1954"], ans: 0 },
+            { id: 43, topic: 5, lesson: "Bài 16", q: "Khi mở môi trường lập trình Python (IDLE), học sinh có thể tính nhanh một phép toán ngay lập tức hoặc viết chương trình dài nhiều dòng để lưu lại. Hai chế độ làm việc tương ứng đó là:", opts: ["Chế độ gõ lệnh trực tiếp (sau dấu nhắc >>>) và chế độ soạn thảo (File / New File, lưu đuôi .py)", "Chế độ vẽ hình vector và chế độ xuất ảnh điểm ảnh", "Chế độ quét nhanh và chế độ quét toàn bộ ổ đĩa", "Chế độ trực tuyến và chế độ ngoại tuyến"], ans: 0 },
+            { id: 44, topic: 5, lesson: "Bài 16", q: "Sau khi gõ xong chương trình trong cửa sổ soạn thảo của Python và lưu tệp với phần mở rộng .py, học sinh thực hiện lệnh hoặc phím tắt nào để chạy chương trình, và dùng lệnh gì để kết thúc phiên làm việc?", opts: ["Run / Run module (hoặc phím F5); kết thúc bằng quit() hoặc exit()", "Ctrl + D; kết thúc bằng close()", "File / Export PNG Image; kết thúc bằng stop()", "Text / Put on Path; kết thúc bằng end()"], ans: 0 },
+            { id: 45, topic: 5, lesson: "Bài 17", q: "Trong chương trình tính diện tích hình chữ nhật, giá trị của chiều dài và chiều rộng có thể thay đổi mỗi lần chạy thông qua các biến a, b. Biến trong lập trình Python được định nghĩa như thế nào?", opts: ["Là tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị và giá trị này có thể thay đổi trong quá trình thực hiện chương trình", "Là một từ khoá cố định không thể lưu trữ dữ liệu", "Là tên của một thư mục trên ổ đĩa cứng", "Là phần mở rộng của tệp chương trình"], ans: 0 },
+            { id: 46, topic: 5, lesson: "Bài 17", q: "Để gán đồng thời giá trị 10 cho biến x, giá trị 5 cho biến y và giá trị 1 cho biến z trên cùng một dòng lệnh trong Python, câu lệnh nào sau đây viết đúng cú pháp?", opts: ["x, y, z = 10, 5, 1", "x, y, z = 10, 5", "10, 5, 1 = x, y, z", "x = y = z = 10, 5, 1"], ans: 0 },
+            { id: 47, topic: 5, lesson: "Bài 17", q: "Khi khai báo biến trong chương trình Python, lập trình viên phải tuân thủ các quy tắc đặt tên biến. Phát biểu nào sau đây sai về quy tắc đặt tên biến trong Python?", opts: ["Không phân biệt chữ in hoa và chữ thường", "Chỉ bao gồm các chữ cái tiếng Anh, chữ số (0–9) và kí tự gạch dưới (_)", "Không được bắt đầu bằng chữ số", "Không được trùng với từ khoá (keyword) của Python"], ans: 0 },
+            { id: 48, topic: 5, lesson: "Bài 17", q: "Một học sinh dự định đặt tên biến trong Python bằng một trong 4 tên sau: tin_hoc, Tin_Hoc, 10a1, while (biết while là từ khoá của Python). Có bao nhiêu tên biến hợp lệ trong danh sách trên?", opts: ["2 (tin_hoc và Tin_Hoc)", "1 (tin_hoc)", "3 (tin_hoc, Tin_Hoc, 10a1)", "4 (tất cả đều hợp lệ)"], ans: 0 },
+            { id: 49, topic: 5, lesson: "Bài 17", q: "Cho hai số nguyên a = 17 và b = 5. Trong Python, ba kí hiệu phép toán //, % và ** trên kiểu số lần lượt thực hiện phép tính nào?", opts: ["Chia lấy thương nguyên, chia lấy số dư, luỹ thừa", "Chia thực, chia lấy thương nguyên, nhân", "Chia lấy số dư, chia lấy thương nguyên, ghép xâu", "Luỹ thừa, chia thực, lặp xâu"], ans: 0 },
+            { id: 50, topic: 5, lesson: "Bài 17", q: "Cho xâu s1 = 'Tin ' và s2 = '10'. Khi thực hiện biểu thức s1 + s2 và s2 * 3 trên dữ liệu kiểu xâu kí tự trong Python, hai phép toán + và * thực hiện chức năng gì?", opts: ["Ghép xâu (+) và lặp xâu (*)", "Cộng số học và nhân số học", "Chia lấy thương nguyên và chia lấy số dư", "Tính luỹ thừa và căn bậc hai"], ans: 0 }
+        ];
+
+        // Dữ liệu 15 câu trắc nghiệm Đúng/Sai (hoàn chỉnh đầy đủ ngữ cảnh & dữ liệu)
+        const tfData = [
+            { id: 1, topic: 1, lesson: "Bài 1", stem: "Trong giờ thực hành, học sinh nhập danh sách nhiệt độ các ngày trong tuần vào máy tính để phần mềm vẽ biểu đồ dự báo thời tiết. Xét quá trình xử lí thông tin và mối quan hệ giữa thông tin với dữ liệu:", subs: [
+                { label: "a)", text: "Quá trình xử lí thông tin của máy tính gồm 3 bước: Tiếp nhận dữ liệu → Xử lí dữ liệu → Đưa ra kết quả.", ans: true },
+                { label: "b)", text: "Trong tin học, dữ liệu là ý nghĩa của thông tin, còn thông tin là các tín hiệu đã được đưa vào máy tính.", ans: false },
+                { label: "c)", text: "Thông tin và dữ liệu có tính độc lập tương đối: cùng một thông tin có thể có nhiều loại dữ liệu thể hiện.", ans: true },
+                { label: "d)", text: "Dữ liệu không đầy đủ không làm ảnh hưởng đến tính toàn vẹn và độ chính xác của thông tin.", ans: false }
+            ]},
+            { id: 2, topic: 1, lesson: "Bài 1 & 2", stem: "Một học sinh sử dụng thẻ nhớ dung lượng 1 GB để lưu trữ 20 tệp ảnh học tập, mỗi tệp có dung lượng 5 MB, đồng thời sử dụng đồng hồ thông minh kết nối Bluetooth với điện thoại. Xét các kiến thức về đơn vị lưu trữ dữ liệu và thiết bị thông minh:", subs: [
+                { label: "a)", text: "Byte (B) là đơn vị dữ liệu nhỏ nhất mà máy tính truy cập được và 1 Byte = 8 bit.", ans: true },
+                { label: "b)", text: "Hai đơn vị đo lượng dữ liệu liên tiếp hơn kém nhau 1000 lần.", ans: false },
+                { label: "c)", text: "Thiết bị thông minh có thể hoạt động tự chủ ở mức độ nhất định nhờ phần mềm điều khiển cài sẵn.", ans: true },
+                { label: "d)", text: "Trí tuệ nhân tạo (AI), Internet vạn vật (IoT), điện toán đám mây và dữ liệu lớn là những công nghệ thúc đẩy kinh tế tri thức trong Cách mạng công nghiệp 4.0.", ans: true }
+            ]},
+            { id: 3, topic: 1, lesson: "Bài 7", stem: "Bạn Lan sử dụng điện thoại thông minh hằng ngày để xem thời khoá biểu, đặt đồng hồ báo thức, ghi chú bài tập về nhà và sắp xếp các tệp tài liệu PDF vào các thư mục môn học. Xét việc sử dụng thiết bị số và quản lí tệp trên thiết bị di động:", subs: [
+                { label: "a)", text: "Trợ thủ số cá nhân (PDA) tích hợp nhiều chức năng hữu ích hằng ngày như lịch công tác, đồng hồ, danh bạ, ghi chú, máy tính bỏ túi.", ans: true },
+                { label: "b)", text: "Trên thiết bị di động, tệp tin được tổ chức theo cấu trúc phân cấp hình cây (Thư mục gốc → Thư mục con → Tệp).", ans: true },
+                { label: "c)", text: "Khác với máy tính, thiết bị di động không cho phép người dùng di chuyển, sao chép hay đổi tên tệp.", ans: false },
+                { label: "d)", text: "Người dùng có thể mở, xem, chia sẻ và xoá tệp trực tiếp trên thiết bị di động.", ans: true }
+            ]},
+            { id: 4, topic: 2, lesson: "Bài 8", stem: "Một văn phòng công ty trang bị 25 máy tính kết nối nội bộ qua Switch và bộ phát Wi-Fi, sau đó nối ra mạng toàn cầu thông qua bộ định tuyến (Router) của nhà mạng VNPT. Khi so sánh mạng cục bộ (LAN) và Internet:", subs: [
+                { label: "a)", text: "Mạng cục bộ (LAN) có phạm vi nhỏ (gia đình, cơ quan, trường học, toà nhà) và có chủ sở hữu xác định.", ans: true },
+                { label: "b)", text: "Mạng LAN kết nối trực tiếp trong nội bộ mạng qua các thiết bị như Hub, Switch, điểm truy cập không dây (Wi-Fi).", ans: true },
+                { label: "c)", text: "Internet thuộc quyền sở hữu riêng của một tổ chức viễn thông toàn cầu.", ans: false },
+                { label: "d)", text: "Internet kết nối các mạng LAN và máy tính thông qua bộ định tuyến (Router) qua nhà cung cấp dịch vụ Internet.", ans: true }
+            ]},
+            { id: 5, topic: 2, lesson: "Bài 8", stem: "Trong hoạt động dạy và học trực tuyến, giáo viên và học sinh thường sử dụng Google Drive để lưu trữ tài liệu, Google Docs để soạn thảo văn bản trực tuyến và Zoom để họp lớp; ngoài ra tại gia đình còn lắp đặt hệ thống đèn tự động bật tắt theo cảm biến. Xét các dịch vụ điện toán đám mây và hệ thống IoT:", subs: [
+                { label: "a)", text: "SaaS (Software as a service) là dịch vụ cho thuê phần mềm ứng dụng, ví dụ như Google Docs, Zoom.", ans: true },
+                { label: "b)", text: "Google Drive và Dropbox thuộc loại dịch vụ PaaS (Cho thuê nền tảng).", ans: false },
+                { label: "c)", text: "Dịch vụ đám mây mang lại tính mềm dẻo, độ sẵn sàng cao, chất lượng cao và kinh tế hơn.", ans: true },
+                { label: "d)", text: "Nhà thông minh, giao thông thông minh, nông nghiệp thông minh là các ứng dụng của hệ thống IoT.", ans: true }
+            ]},
+            { id: 6, topic: 2, lesson: "Bài 9 & 10", stem: "Trong quá trình sử dụng Internet, học sinh thường sử dụng Windows Defender để bảo vệ máy tính khỏi mã độc, dùng Google Translate dịch tài liệu tiếng Anh và khai thác học liệu số từ cổng thông tin của Bộ GD&ĐT. Xét các nguy cơ trên mạng, phần mềm độc hại và công cụ khai thác tài nguyên:", subs: [
+                { label: "a)", text: "Virus là đoạn mã độc hại gắn vào một chương trình khác để lây lan.", ans: true },
+                { label: "b)", text: "Worm (Sâu máy tính) không thể tự nhân bản và chỉ tồn tại phụ thuộc bên trong một tệp văn bản.", ans: false },
+                { label: "c)", text: "Trojan (Phần mềm nội gián) ẩn mình dưới dạng phần mềm vô hại nhằm ăn cắp thông tin, chiếm đoạt quyền điều khiển máy.", ans: true },
+                { label: "d)", text: "Google Translate hỗ trợ dịch văn bản, giọng nói, tệp tài liệu Word/Excel/PDF; còn https://igiaoduc.vn/ là nguồn học liệu mở của Bộ GD&ĐT.", ans: true }
+            ]},
+            { id: 7, topic: 3, lesson: "Bài 11", stem: "Một tài khoản mạng xã hội tự ý đăng tải số điện thoại, địa chỉ nhà riêng của người khác kèm những bình luận sai sự thật để bôi nhọ danh dự. Xét các quy định về ứng xử trên không gian mạng:", subs: [
+                { label: "a)", text: "Công bố thông tin cá nhân hoặc tổ chức khi chưa được phép là một trong 06 nhóm hành vi vi phạm đạo đức, pháp luật, văn hoá khi sử dụng mạng.", ans: true },
+                { label: "b)", text: "Điều 12 khoản 2 Luật Công nghệ thông tin (2006) nghiêm cấm hành vi đưa tin chống Nhà nước, kích động bạo lực, tiết lộ bí mật, xuyên tạc vu khống.", ans: true },
+                { label: "c)", text: "Nghị định 15/2020/NĐ-CP quy định xử phạt vi phạm hành chính đối với hành vi cung cấp, chia sẻ thông tin giả mạo, sai sự thật.", ans: true },
+                { label: "d)", text: "Hành vi chia sẻ lại một thông tin vi phạm pháp luật do người khác đăng tải không bị coi là vi phạm pháp luật.", ans: false }
+            ]},
+            { id: 8, topic: 3, lesson: "Bài 11", stem: "Một nhóm tác giả sáng tạo ra phần mềm hỗ trợ học môn Hoá học và phát hành hợp pháp trên thị trường. Xét các nội dung về quyền tác giả đối với phần mềm máy tính theo Luật Sở hữu trí tuệ và quy tắc ứng xử trên mạng:", subs: [
+                { label: "a)", text: "Theo Luật Sở hữu trí tuệ, quyền tác giả bao gồm quyền nhân thân và quyền tài sản.", ans: true },
+                { label: "b)", text: "Quyền đặt tên, đứng tên, công bố, bảo vệ sự toàn vẹn tác phẩm thuộc nhóm quyền tài sản.", ans: false },
+                { label: "c)", text: "Quyền làm tác phẩm phái sinh, sao chép, truyền đạt tác phẩm đến công chúng, cho thuê thuộc nhóm quyền tài sản.", ans: true },
+                { label: "d)", text: "Bộ Quy tắc ứng xử trên mạng xã hội được ban hành theo Quyết định 874/QĐ-BTTTT năm 2021.", ans: true }
+            ]},
+            { id: 9, topic: 3, lesson: "Bài 11", stem: "Bạn An mua quyền sử dụng (licence) một phần mềm diệt virus hợp pháp cho 01 máy tính cá nhân, sau đó gửi mã kích hoạt cho bạn Bình cài đặt thêm lên máy tính thứ hai để dùng chung. Xét tình huống sử dụng phần mềm máy tính và trách nhiệm trên môi trường số:", subs: [
+                { label: "a)", text: "Mua bản quyền phần mềm khác với mua quyền sử dụng (licence) phần mềm.", ans: true },
+                { label: "b)", text: "Việc mua quyền sử dụng phần mềm cho 01 máy tính nhưng cài đặt cho máy thứ hai là hành vi vi phạm bản quyền.", ans: true },
+                { label: "c)", text: "Bẻ khoá (crack) phần mềm để phục vụ mục đích học tập cá nhân thì không vi phạm pháp luật.", ans: false },
+                { label: "d)", text: "Trước khi đăng tải hoặc chia sẻ thông tin lên mạng, cần kiểm tra tính hợp pháp, tính chính xác của nguồn tin và cân nhắc hậu quả đạo đức.", ans: true }
+            ]},
+            { id: 10, topic: 4, lesson: "Bài 12", stem: "Học sinh mở phần mềm thiết kế đồ hoạ Inkscape để vẽ một biểu trưng hình học đơn giản, nhân bản các chi tiết giống nhau và tô màu nền, màu đường viền từ bảng màu nhanh. Khi làm việc với phần mềm Inkscape:", subs: [
+                { label: "a)", text: "Tệp lưu mặc định của phần mềm Inkscape có phần mở rộng là .svg.", ans: true },
+                { label: "b)", text: "Để nhân bản nhanh một đối tượng trong Inkscape, người dùng sử dụng lệnh Duplicate (Ctrl + D).", ans: true },
+                { label: "c)", text: "Trên bảng màu của Inkscape, nháy chuột trái vào ô màu sẽ chọn màu vẽ đường viền (Stroke Color).", ans: false },
+                { label: "d)", text: "Giữ phím Shift + nháy chuột trái vào ô màu trên bảng màu sẽ chọn màu vẽ đường viền (Stroke Color).", ans: true }
+            ]},
+            { id: 11, topic: 4, lesson: "Bài 13", stem: "Trong bài thực hành vẽ biển báo giao thông bằng Inkscape, học sinh vẽ hình chữ nhật bo góc, mở hộp thoại Fill and Stroke để chỉnh nét đứt và dùng các phép ghép trong bảng chọn Path để cắt ghép hình khối. Xét các thao tác tạo và chỉnh sửa hình khối trong Inkscape:", subs: [
+                { label: "a)", text: "Trong thuộc tính hình vuông/hình chữ nhật, Rx, Ry là bán kính góc bo tròn.", ans: true },
+                { label: "b)", text: "Hộp thoại Fill and Stroke gồm 03 thẻ: Fill, Stroke paint và Stroke style.", ans: true },
+                { label: "c)", text: "Giá trị Opacity / Alpha (A) dùng để điều chỉnh số đỉnh của hình đa giác/ngôi sao.", ans: false },
+                { label: "d)", text: "Trong bảng chọn Path, phép hợp (Union) gộp các đối tượng thành một đối tượng thống nhất, còn phép hiệu (Difference) lấy đối tượng dưới trừ đi phần giao với đối tượng trên.", ans: true }
+            ]},
+            { id: 12, topic: 4, lesson: "Bài 14 & 15", stem: "Để thiết kế một tấm thiệp chúc mừng hoàn chỉnh, học sinh dùng công cụ Pen vẽ các đường cong mềm mại, uốn dòng chữ chúc mừng theo đường cong và xuất sản phẩm ra tệp ảnh PNG. Khi hoàn thiện sản phẩm đồ hoạ trong Inkscape:", subs: [
+                { label: "a)", text: "Đối tượng dạng đường (Path) do người dùng tạo bằng công cụ Pen gồm chuỗi đoạn thẳng/cong nối bởi các điểm neo (nodes).", ans: true },
+                { label: "b)", text: "Có 02 loại điểm neo: điểm neo trơn (smooth node – hình vuông/tròn) và điểm neo góc (corner node – hình thoi).", ans: true },
+                { label: "c)", text: "Lệnh Text / Put on Path dùng để xuất sản phẩm đồ hoạ ra tệp ảnh điểm ảnh PNG.", ans: false },
+                { label: "d)", text: "Khi xuất ảnh bằng lệnh File / Export PNG Image, vùng xuất Page xuất toàn bộ trang in, Drawing xuất toàn bộ hình vẽ, còn Selection xuất các đối tượng đang chọn.", ans: true }
+            ]},
+            { id: 13, topic: 5, lesson: "Bài 16", stem: "Học sinh cài đặt môi trường lập trình Python trên máy tính để thực hành viết các chương trình tính toán cơ bản và lưu lại thành tệp mã nguồn. Xét các đặc điểm của ngôn ngữ lập trình Python:", subs: [
+                { label: "a)", text: "Python là ngôn ngữ lập trình bậc cao do Guido van Rossum (người Hà Lan) đề xuất và ra mắt năm 1991.", ans: true },
+                { label: "b)", text: "Máy tính có thể trực tiếp hiểu và chạy ngay chương trình viết bằng Python mà không cần chương trình dịch.", ans: false },
+                { label: "c)", text: "Trong chế độ gõ lệnh trực tiếp của Python, người dùng gõ từng câu lệnh sau dấu nhắc >>> rồi nhấn Enter.", ans: true },
+                { label: "d)", text: "Trong chế độ soạn thảo, tệp chương trình Python được lưu với phần mở rộng .py và chạy bằng lệnh Run / Run module (hoặc phím F5).", ans: true }
+            ]},
+            { id: 14, topic: 5, lesson: "Bài 17", stem: "Trong một chương trình Python quản lí điểm lớp 10A1, học sinh khai báo các biến x, y, z = 10, 5, 1 và dự định đặt thêm các biến tên là ten, Ten và 10a1. Xét quy tắc khai báo và sử dụng biến trong Python:", subs: [
+                { label: "a)", text: "Biến là tên (định danh) của một vùng nhớ dùng để lưu trữ giá trị và giá trị này có thể thay đổi khi chạy chương trình.", ans: true },
+                { label: "b)", text: "Python cho phép gán đồng thời nhiều biến bằng lệnh x, y, z = 10, 5, 1.", ans: true },
+                { label: "c)", text: "Tên biến 10a1 là hợp lệ vì có chứa cả chữ số và chữ cái tiếng Anh.", ans: false },
+                { label: "d)", text: "Python có phân biệt chữ in hoa và chữ thường nên ten và Ten là hai biến khác nhau.", ans: true }
+            ]},
+            { id: 15, topic: 5, lesson: "Bài 17", stem: "Cho hai biến số nguyên a = 17, b = 5 và hai biến xâu kí tự s1 = 'Lop ', s2 = '10A1'. Xét kết quả và ý nghĩa các phép toán trên kiểu số và xâu kí tự trong Python:", subs: [
+                { label: "a)", text: "Trên kiểu số, phép toán // là chia lấy thương nguyên, còn % là chia lấy số dư.", ans: true },
+                { label: "b)", text: "Kết quả của phép tính 17 // 5 bằng 3 và 17 % 5 bằng 2.", ans: true },
+                { label: "c)", text: "Kí hiệu phép toán luỹ thừa trong Python là ^.", ans: false },
+                { label: "d)", text: "Trên xâu kí tự, phép toán + dùng để ghép xâu và phép toán * dùng để lặp xâu.", ans: true }
+            ]}
+        ];
+
+        const QUESTIONS_PER_PAGE = 5;
+        let shuffledQuizList = [];
+        let userAnswers = {}; // Lưu đáp án người dùng chọn theo khóa: mcq_<id> hoặc tf_<id>_<subIdx>
+        let currentPage = 1;
+        let isSubmitted = false;
+        let pendingResultPayload = null;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildShuffledQuiz() {
+            const shuffledMcq = shuffleArray(mcqData).map(item => ({ ...item, type: 'mcq' }));
+            const shuffledTf = shuffleArray(tfData).map(item => ({ ...item, type: 'tf' }));
+            shuffledQuizList = [...shuffledMcq, ...shuffledTf];
+            userAnswers = {};
+            currentPage = 1;
+            isSubmitted = false;
+            pendingResultPayload = null;
+        }
+
+        function updateProgressBadge() {
+            let answeredCount = 0;
+            shuffledQuizList.forEach(item => {
+                if (item.type === 'mcq') {
+                    if (userAnswers[`mcq_${item.id}`] !== undefined) answeredCount++;
+                } else {
+                    const anySubAnswered = item.subs.some((_, idx) => userAnswers[`tf_${item.id}_${idx}`] !== undefined);
+                    if (anySubAnswered) answeredCount++;
+                }
+            });
+            document.getElementById('answered-count').textContent = answeredCount;
+        }
+
+        function selectMcqAnswer(qId, optIdx) {
+            if (isSubmitted) return;
+            userAnswers[`mcq_${qId}`] = optIdx;
+            updateProgressBadge();
+            renderPageDots();
+        }
+
+        function selectTfAnswer(qId, subIdx, val) {
+            if (isSubmitted) return;
+            userAnswers[`tf_${qId}_${subIdx}`] = val;
+            updateProgressBadge();
+            renderPageDots();
+        }
+
+        function isQuestionAnswered(item) {
+            if (item.type === 'mcq') {
+                return userAnswers[`mcq_${item.id}`] !== undefined;
+            }
+            return item.subs.every((_, idx) => userAnswers[`tf_${item.id}_${idx}`] !== undefined);
+        }
+
+        function renderPageDots() {
+            const totalPages = Math.ceil(shuffledQuizList.length / QUESTIONS_PER_PAGE);
+            const dotsContainer = document.getElementById('page-dots');
+            let html = '';
+            for (let p = 1; p <= totalPages; p++) {
+                const startIdx = (p - 1) * QUESTIONS_PER_PAGE;
+                const slice = shuffledQuizList.slice(startIdx, startIdx + QUESTIONS_PER_PAGE);
+                const allDone = slice.every(isQuestionAnswered);
+                const isActive = p === currentPage;
+
+                let cls = 'w-7 h-7 text-xs font-bold rounded-lg transition ';
+                if (isActive) {
+                    cls += 'bg-blue-600 text-white ring-2 ring-blue-300';
+                } else if (allDone) {
+                    cls += 'bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200';
+                } else {
+                    cls += 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-200';
+                }
+                html += `<button onclick="goToPage(${p})" class="${cls}" title="Trang ${p}">${p}</button>`;
+            }
+            dotsContainer.innerHTML = html;
+        }
+
+        function renderCurrentPage() {
+            const totalPages = Math.ceil(shuffledQuizList.length / QUESTIONS_PER_PAGE);
+            const startIdx = (currentPage - 1) * QUESTIONS_PER_PAGE;
+            const endIdx = Math.min(startIdx + QUESTIONS_PER_PAGE, shuffledQuizList.length);
+            const pageItems = shuffledQuizList.slice(startIdx, endIdx);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            // Cập nhật tiêu đề phần theo loại câu hỏi trên trang
+            const hasMcq = pageItems.some(i => i.type === 'mcq');
+            const hasTf = pageItems.some(i => i.type === 'tf');
+            const pageBanner = document.getElementById('page-banner');
+            const pageTitle = document.getElementById('page-title');
+            const pageSubtitle = document.getElementById('page-subtitle');
+            const pageSectionLabel = document.getElementById('page-section-label');
+
+            if (hasMcq && !hasTf) {
+                pageBanner.className = 'bg-gradient-to-r from-blue-700 to-indigo-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-2';
+                pageTitle.textContent = 'PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN';
+                pageSubtitle.textContent = 'Chọn một phương án đúng nhất cho mỗi câu hỏi.';
+                pageSectionLabel.textContent = 'Phần I: Trắc nghiệm nhiều lựa chọn (5 câu/trang)';
+            } else if (!hasMcq && hasTf) {
+                pageBanner.className = 'bg-gradient-to-r from-teal-700 to-emerald-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-2';
+                pageTitle.textContent = 'PHẦN II. TRẮC NGHIỆM ĐÚNG / SAI';
+                pageSubtitle.textContent = 'Mỗi câu gồm 04 ý (a, b, c, d). Chọn Đúng hoặc Sai cho từng phát biểu.';
+                pageSectionLabel.textContent = 'Phần II: Trắc nghiệm Đúng / Sai (5 câu/trang)';
+            } else {
+                pageBanner.className = 'bg-gradient-to-r from-indigo-700 to-teal-700 text-white p-4 sm:p-5 rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-2';
+                pageTitle.textContent = 'PHẦN I & II. TRẮC NGHIỆM TỔNG HỢP';
+                pageSubtitle.textContent = 'Hoàn thành các câu hỏi bên dưới trước khi chuyển trang.';
+                pageSectionLabel.textContent = 'Trắc nghiệm tổng hợp (5 câu/trang)';
+            }
+
+            document.getElementById('current-page-label').textContent = currentPage;
+            document.getElementById('total-pages-label').textContent = totalPages;
+            document.getElementById('bottom-current-page').textContent = currentPage;
+            document.getElementById('bottom-total-pages').textContent = totalPages;
+            document.getElementById('page-range-badge').textContent = `Câu ${startIdx + 1} – ${endIdx} / ${shuffledQuizList.length}`;
+
+            const container = document.getElementById('questions-page-container');
+            container.innerHTML = pageItems.map((item, offset) => {
+                const displayNumber = startIdx + offset + 1;
+                if (item.type === 'mcq') {
+                    const savedVal = userAnswers[`mcq_${item.id}`];
+                    return `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm transition">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 text-xs font-bold bg-blue-100 text-blue-800 rounded-md">Câu ${displayNumber}</span>
+                                <span class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-md">${item.lesson}</span>
+                            </div>
+                            <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">${item.q}</p>
+                            <div class="grid grid-cols-1 gap-2">
+                                ${item.opts.map((opt, idx) => `
+                                    <label class="option-label flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                                        <input type="radio" name="mcq_${item.id}" value="${idx}" ${savedVal === idx ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onchange="selectMcqAnswer(${item.id}, ${idx})" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500">
+                                        <span class="text-sm text-slate-800"><strong class="text-slate-900">${letters[idx]}.</strong> ${opt}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm transition">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span class="px-2.5 py-0.5 text-xs font-bold bg-teal-100 text-teal-800 rounded-md">Câu ${displayNumber}</span>
+                                <span class="px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-600 rounded-md">${item.lesson}</span>
+                            </div>
+                            <p class="font-semibold text-slate-900 text-sm sm:text-base mb-3">${item.stem}</p>
+                            <div class="space-y-2">
+                                ${item.subs.map((sub, idx) => {
+                                    const savedVal = userAnswers[`tf_${item.id}_${idx}`];
+                                    return `
+                                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                            <div class="text-sm text-slate-800 flex-1">
+                                                <strong class="text-slate-900">${sub.label}</strong> ${sub.text}
+                                            </div>
+                                            <div class="flex items-center gap-2 shrink-0">
+                                                <label class="option-label px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                                                    <input type="radio" name="tf_${item.id}_${idx}" value="true" ${savedVal === true ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onchange="selectTfAnswer(${item.id}, ${idx}, true)" class="text-blue-600"> Đúng
+                                                </label>
+                                                <label class="option-label px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                                                    <input type="radio" name="tf_${item.id}_${idx}" value="false" ${savedVal === false ? 'checked' : ''} ${isSubmitted ? 'disabled' : ''} onchange="selectTfAnswer(${item.id}, ${idx}, false)" class="text-blue-600"> Sai
+                                                </label>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Cập nhật trạng thái các nút điều hướng
+            document.getElementById('prev-page-btn').disabled = (currentPage === 1);
+            const nextBtn = document.getElementById('next-page-btn');
+            const bottomSubmitBtn = document.getElementById('bottom-submit-btn');
+
+            if (currentPage === totalPages) {
+                nextBtn.classList.add('hidden');
+                if (!isSubmitted) bottomSubmitBtn.classList.remove('hidden');
+                else bottomSubmitBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                bottomSubmitBtn.classList.add('hidden');
+            }
+
+            renderPageDots();
+            updateProgressBadge();
+        }
+
+        function changePage(delta) {
+            const totalPages = Math.ceil(shuffledQuizList.length / QUESTIONS_PER_PAGE);
+            const target = currentPage + delta;
+            if (target >= 1 && target <= totalPages) {
+                currentPage = target;
+                renderCurrentPage();
+                document.getElementById('quiz-wrapper').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function goToPage(pageNum) {
+            currentPage = pageNum;
+            renderCurrentPage();
+            document.getElementById('quiz-wrapper').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function initApp() {
+            // Sẵn sàng khởi tạo ứng dụng với đường dẫn Google Sheet mặc định
+        }
+
+        function filterSection(sec) {
+            currentSectionFilter = sec;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-white', 'text-slate-700');
+            });
+            const activeTab = document.getElementById(`tab-${sec}`);
+            if (activeTab) {
+                activeTab.classList.remove('bg-white', 'text-slate-700');
+                activeTab.classList.add('bg-blue-600', 'text-white');
+            }
+            applyFilters();
+        }
+
+        function filterTopic(topic) {
+            currentTopicFilter = topic;
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const secMcq = document.getElementById('section-mcq');
+            const secTf = document.getElementById('section-tf');
+
+            secMcq.style.display = (currentSectionFilter === 'all' || currentSectionFilter === 'mcq') ? 'block' : 'none';
+            secTf.style.display = (currentSectionFilter === 'all' || currentSectionFilter === 'tf') ? 'block' : 'none';
+
+            document.querySelectorAll('.question-card').forEach(card => {
+                const matchTopic = (currentTopicFilter === 'all' || card.dataset.topic === currentTopicFilter);
+                card.style.display = matchTopic ? 'block' : 'none';
+            });
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
+        }
+
+        function formatDateVN(isoDate) {
+            if (!isoDate) return "";
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function getCurrentDateTimeVN() {
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `${d}/${m}/${y} ${hh}:${mm}`;
+        }
+
+        async function sendResultToGoogleSheet(payload) {
+            const url = DEFAULT_GOOGLE_SHEET_URL.trim();
+            const statusBox = document.getElementById('sync-status');
+            statusBox.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+
+            if (!url) {
+                statusBox.classList.add('bg-amber-50', 'text-amber-800', 'border', 'border-amber-200');
+                statusBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>Hệ thống đã ghi nhận kết quả <strong>${payload.ketQua} điểm</strong> trên phiên làm bài này (chưa kết nối URL Google Sheet).</span>`;
+                return;
+            }
+
+            statusBox.classList.add('bg-blue-50', 'text-blue-800', 'border', 'border-blue-200');
+            statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang ghi nhận và lưu kết quả lên Google Sheet...</span>`;
+
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                statusBox.classList.remove('bg-blue-50', 'text-blue-800', 'border-blue-200');
+                statusBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+                statusBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Đã ghi nhận và lưu tổng điểm <strong>${payload.ketQua}</strong> của học sinh <strong>${payload.hoTen}</strong> lúc <strong>${payload.ngayNop}</strong>!</span>`;
+            } catch (err) {
+                statusBox.classList.remove('bg-blue-50', 'text-blue-800', 'border-blue-200');
+                statusBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+                statusBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>Không thể gửi dữ liệu lên Google Sheet. Vui lòng kiểm tra lại kết nối mạng hoặc URL Web App.</span>`;
+            }
+        }
+
+        function startQuiz() {
+            const hoTen = document.getElementById('student-name').value.trim();
+            const ngaySinhRaw = document.getElementById('student-dob').value;
+            const lop = document.getElementById('student-class').value.trim();
+            const sttVnEdu = document.getElementById('student-stt').value.trim();
+
+            if (!hoTen || !ngaySinhRaw || !lop || !sttVnEdu) {
+                showToast("Vui lòng điền đầy đủ: Họ và tên, Ngày sinh, Lớp và STT trên vnEdu trước khi bắt đầu làm bài!");
+                if (!hoTen) document.getElementById('student-name').focus();
+                else if (!ngaySinhRaw) document.getElementById('student-dob').focus();
+                else if (!lop) document.getElementById('student-class').focus();
+                else document.getElementById('student-stt').focus();
+                return;
+            }
+
+            // Khoá chỉnh sửa thông tin sau khi bắt đầu làm bài
+            ['student-name', 'student-dob', 'student-class', 'student-stt', 'student-phone'].forEach(id => {
+                const el = document.getElementById(id);
+                el.disabled = true;
+                el.classList.add('bg-slate-100', 'text-slate-600');
+            });
+
+            // Trộn ngẫu nhiên câu hỏi và hiển thị trang 1 (5 câu/trang)
+            buildShuffledQuiz();
+            renderCurrentPage();
+
+            document.getElementById('start-btn-wrapper').classList.add('hidden');
+            document.getElementById('quiz-wrapper').classList.remove('hidden');
+            document.getElementById('header-actions').classList.remove('hidden');
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+
+            document.getElementById('quiz-wrapper').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function gradeQuiz() {
+            const hoTen = document.getElementById('student-name').value.trim();
+            const ngaySinhRaw = document.getElementById('student-dob').value;
+            const lop = document.getElementById('student-class').value.trim();
+            const sttVnEdu = document.getElementById('student-stt').value.trim();
+            const soDienThoai = document.getElementById('student-phone').value.trim();
+
+            if (!hoTen || !ngaySinhRaw || !lop || !sttVnEdu) {
+                showToast("Vui lòng nhập đầy đủ thông tin học sinh trước khi nộp bài!");
+                return;
+            }
+
+            let mcqCorrect = 0;
+            let tfSubCorrect = 0;
+            const totalMcq = mcqData.length; // 50
+            const totalTfSub = tfData.length * 4; // 60 ý
+
+            // Chấm 50 câu MCQ từ bộ nhớ đáp án (không hiển thị câu sai hay đáp án)
+            mcqData.forEach(item => {
+                if (userAnswers[`mcq_${item.id}`] === item.ans) {
+                    mcqCorrect++;
+                }
+            });
+
+            // Chấm 15 câu Đúng/Sai từ bộ nhớ đáp án (60 ý)
+            tfData.forEach(item => {
+                item.subs.forEach((sub, idx) => {
+                    if (userAnswers[`tf_${item.id}_${idx}`] === sub.ans) {
+                        tfSubCorrect++;
+                    }
+                });
+            });
+
+            isSubmitted = true;
+            
+            // Ẩn toàn bộ phần câu hỏi, thanh phân trang và khung nhập thông tin thừa
+            document.getElementById('quiz-wrapper').classList.add('hidden');
+            document.getElementById('filter-bar').classList.add('hidden');
+            document.getElementById('header-actions').classList.add('hidden');
+            document.getElementById('student-info-section').classList.add('hidden');
+
+            // Tổng hợp số câu đúng (chưa tự lưu ngay, chờ học sinh xác nhận Đồng ý hoặc Làm lại)
+            const totalItems = totalMcq + totalTfSub;
+            const totalCorrectItems = mcqCorrect + tfSubCorrect;
+            const score10 = parseFloat(((totalCorrectItems / totalItems) * 10).toFixed(2));
+            const ngaySinhVN = formatDateVN(ngaySinhRaw);
+            const ngayNop = getCurrentDateTimeVN();
+
+            pendingResultPayload = {
+                hoTen: hoTen,
+                ngaySinh: ngaySinhVN,
+                lop: lop,
+                sttVnEdu: sttVnEdu,
+                soDienThoai: soDienThoai,
+                ketQua: score10,
+                ngayNop: ngayNop
+            };
+
+            const phoneDisplay = soDienThoai ? ` &bull; SĐT: <strong>${soDienThoai}</strong>` : '';
+            document.getElementById('result-student-info').innerHTML = `Học sinh: <strong>${hoTen}</strong> &bull; Ngày sinh: <strong>${ngaySinhVN}</strong> &bull; Lớp: <strong>${lop}</strong> &bull; STT vnEdu: <strong>${sttVnEdu}</strong>${phoneDisplay}`;
+            document.getElementById('result-detail').innerHTML = `Phần I (Nhiều lựa chọn): <strong>${mcqCorrect}/${totalMcq}</strong> câu đúng &bull; Phần II (Đúng/Sai): <strong>${tfSubCorrect}/${totalTfSub}</strong> ý đúng &bull; Tổng điểm quy đổi: <strong class="text-emerald-700">${score10} điểm</strong>.`;
+            document.getElementById('final-score').textContent = `${totalCorrectItems} / ${totalItems}`;
+
+            const confirmBtn = document.getElementById('confirm-save-btn');
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('opacity-50', 'pointer-events-none');
+            document.getElementById('confirm-save-box').classList.remove('hidden');
+            document.getElementById('post-save-actions').classList.add('hidden');
+            document.getElementById('result-banner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function confirmAndSaveResult() {
+            if (!pendingResultPayload) return;
+            const confirmBtn = document.getElementById('confirm-save-btn');
+            confirmBtn.disabled = true;
+            confirmBtn.classList.add('opacity-50', 'pointer-events-none');
+
+            // Cập nhật lại thời điểm nộp chính xác lúc bấm đồng ý
+            pendingResultPayload.ngayNop = getCurrentDateTimeVN();
+
+            await sendResultToGoogleSheet(pendingResultPayload);
+            document.getElementById('confirm-save-box').classList.add('hidden');
+            
+            // Hiển thị thông báo trạng thái ghi nhận và nút Ôn tập tiếp
+            const syncStatus = document.getElementById('sync-status');
+            const postSaveActions = document.getElementById('post-save-actions');
+            document.getElementById('result-banner').insertBefore(syncStatus, postSaveActions);
+            postSaveActions.classList.remove('hidden');
+            pendingResultPayload = null;
+        }
+
+        function resetAll() {
+            userAnswers = {};
+            isSubmitted = false;
+            pendingResultPayload = null;
+
+            // Trộn lại toàn bộ câu hỏi cho lượt làm mới và quay về trang 1
+            buildShuffledQuiz();
+            renderCurrentPage();
+
+            // Hiển thị lại giao diện làm bài
+            document.getElementById('student-info-section').classList.remove('hidden');
+            document.getElementById('quiz-wrapper').classList.remove('hidden');
+            document.getElementById('filter-bar').classList.remove('hidden');
+            document.getElementById('header-actions').classList.remove('hidden');
+            document.getElementById('submit-btn').classList.remove('hidden');
+            document.getElementById('result-banner').classList.add('hidden');
+            document.getElementById('post-save-actions').classList.add('hidden');
+
+            // Trả hộp trạng thái đồng bộ về vị trí cũ và ẩn đi
+            const syncStatus = document.getElementById('sync-status');
+            syncStatus.classList.add('hidden');
+            document.getElementById('student-info-section').appendChild(syncStatus);
+
+            showToast("Đã làm mới và trộn ngẫu nhiên toàn bộ câu hỏi!");
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
