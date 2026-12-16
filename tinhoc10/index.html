@@ -28,7 +28,12 @@
             <!-- Banner tiêu đề -->
             <div class="bg-gradient-to-r from-[#180b29] via-[#2b104a] to-[#3b1566] border border-amber-400/25 text-white p-6 rounded-2xl shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Thư viện học liệu bộ môn</div>
+                    <div class="flex items-center gap-2.5 flex-wrap mb-1">
+                        <a href="https://nguyenminhtri1986.github.io/" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-300 hover:text-amber-200 border border-amber-400/30 font-bold text-xs px-3 py-1.5 rounded-lg transition" title="Quay về trang chủ">
+                            <i class="fa-solid fa-house"></i> Trang chủ
+                        </a>
+                        <span class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Thư viện học liệu bộ môn</span>
+                    </div>
                     <h1 class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1">
                         <i class="fa-solid fa-laptop-code mr-2"></i>Tin Học 10
                     </h1>
@@ -466,17 +471,29 @@
         function previewFile(encodedName, encodedUrl, ext) {
             const name = decodeURIComponent(encodedName);
             const url = decodeURIComponent(encodedUrl);
+            const isHtmlFile = ["html", "htm"].includes(ext);
             document.getElementById("viewerTitle").textContent = name;
             const dl = document.getElementById("viewerDownload");
-            dl.href = url;
-            dl.download = name;
+
+            // Bỏ chức năng tải tệp nếu có phần mở rộng là .html / .htm
+            if (isHtmlFile) {
+                dl.classList.add("hidden");
+                dl.removeAttribute("href");
+                dl.removeAttribute("download");
+            } else {
+                dl.classList.remove("hidden");
+                dl.href = url;
+                dl.download = name;
+            }
 
             const openTabBtn = document.getElementById("viewerOpenNewTab");
             openTabBtn.href = url;
             openTabBtn.classList.remove("hidden");
 
             const body = document.getElementById("viewerBody");
-            if (ext === "pdf") {
+            if (isHtmlFile) {
+                body.innerHTML = `<iframe src="${url}" class="w-full h-full rounded bg-white"></iframe>`;
+            } else if (ext === "pdf") {
                 renderPdfPreview(url, name, body);
             } else if (["doc", "docx", "xls", "xlsx", "ppt", "pptx"].includes(ext)) {
                 const fullUrl = new URL(url, window.location.href).href;
@@ -490,7 +507,7 @@
                 }
             } else if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) {
                 body.innerHTML = `<img src="${url}" class="max-h-full max-w-full rounded shadow-lg">`;
-            } else if (["txt", "py", "html", "css", "js", "cs", "md", "json", "csv", "cpp", "pas"].includes(ext)) {
+            } else if (["txt", "py", "css", "js", "cs", "md", "json", "csv", "cpp", "pas"].includes(ext)) {
                 fetch(url).then(r => r.text()).then(t => {
                     body.innerHTML = `<pre class="w-full h-full bg-[#120721] text-amber-200 p-4 rounded-lg overflow-auto text-sm font-mono">${t.replace(/</g, "&lt;")}</pre>`;
                 }).catch(() => {
@@ -611,32 +628,6 @@
             document.getElementById("viewerBody").innerHTML = "";
             document.getElementById("viewerOpenNewTab").classList.add("hidden");
             window.__currentPdfState = null;
-        }
-            } else if (["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)) {
-                body.innerHTML = `<img src="${url}" class="max-h-full max-w-full rounded shadow-lg">`;
-            } else if (["txt", "py", "html", "css", "js", "cs", "md", "json", "csv", "cpp", "pas"].includes(ext)) {
-                fetch(url).then(r => r.text()).then(t => {
-                    body.innerHTML = `<pre class="w-full h-full bg-[#120721] text-amber-200 p-4 rounded-lg overflow-auto text-sm font-mono">${t.replace(/</g, "&lt;")}</pre>`;
-                }).catch(() => {
-                    body.innerHTML = `<div class="text-white text-center">Không thể đọc trực tiếp nội dung tập tin này. Hãy nhấn <strong>Tải về</strong> ở góc trên.</div>`;
-                });
-            } else {
-                body.innerHTML = `<div class="text-white text-center space-y-3">
-                    <p>Định dạng <strong>.${ext}</strong> chưa hỗ trợ xem trực tiếp trên trình duyệt.</p>
-                    <a href="${url}" download="${name}" class="inline-block bg-amber-400 text-purple-950 font-bold px-4 py-2 rounded-lg">Tải tập tin về máy</a>
-                </div>`;
-            }
-
-            const modal = document.getElementById("viewerModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-
-        function closeViewer() {
-            const modal = document.getElementById("viewerModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
-            document.getElementById("viewerBody").innerHTML = "";
         }
 
         // Nạp giao diện dùng chung và khởi chạy đọc thư mục
