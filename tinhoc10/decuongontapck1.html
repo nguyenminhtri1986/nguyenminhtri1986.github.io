@@ -164,15 +164,46 @@
             <!-- Khung thông báo ghi nhận sau khi lưu & Nút ôn tập tiếp -->
             <div id="post-save-actions" class="hidden pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-blue-50/70 p-4 rounded-xl border border-blue-200">
                 <div class="text-xs sm:text-sm text-slate-800">
-                    <strong class="text-blue-800"><i class="fa-solid fa-circle-check text-emerald-600"></i> Hệ thống đã ghi nhận bài làm của bạn!</strong> Bạn có thể tiếp tục luyện tập với bộ câu hỏi mới được trộn ngẫu nhiên.
+                    <strong class="text-blue-800"><i class="fa-solid fa-circle-check text-emerald-600"></i> Hệ thống đã ghi nhận bài làm của bạn!</strong> Bạn có thể xem thống kê kết quả hoặc tiếp tục luyện tập.
                 </div>
-                <button onclick="resetAll()" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center gap-2 shrink-0 w-full sm:w-auto justify-center">
-                    <i class="fa-solid fa-rotate-right"></i> Ôn tập tiếp (Trộn đề mới)
-                </button>
+                <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+                    <button onclick="openStatsModal()" class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-white hover:bg-indigo-50 border border-indigo-300 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-chart-column"></i> Xem thống kê
+                    </button>
+                    <button onclick="resetAll()" class="px-5 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Ôn tập tiếp (Trộn đề mới)
+                    </button>
+                </div>
             </div>
         </div>
 
     </main>
+
+    <!-- Hộp thoại Thống kê kết quả từ Google Sheet -->
+    <div id="stats-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-indigo-600"></i> THỐNG KÊ KẾT QUẢ ÔN TẬP
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="loadSheetStats(true)" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition flex items-center gap-1.5" title="Tải lại dữ liệu mới nhất">
+                        <i class="fa-solid fa-arrows-rotate"></i> Làm mới
+                    </button>
+                    <button onclick="closeStatsModal()" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-200 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="stats-content" class="p-5 overflow-y-auto space-y-5 text-sm">
+                <div class="py-10 text-center text-slate-500">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-600 mb-2"></i>
+                    <p>Đang tải dữ liệu thống kê từ Google Sheet...</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Hộp thông báo Toast -->
     <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2.5 max-w-sm">
@@ -183,6 +214,9 @@
     <script>
         // Đường dẫn Web App Google Apps Script đã được tích hợp sẵn
         const DEFAULT_GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbzlSrmNYxQ3ivVbBlzJSoIm8PD3mVgn-4ckR9Al9xODwy1F64xkK3gYWAxxGvJvhxkJ5Q/exec";
+        // Đường dẫn Google Sheet công khai để lấy dữ liệu thống kê
+        const PUBLISHED_SHEET_PUBHTML_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQWmu4nLZGBpJUkJCzItYayh03kpn2HRaFelI2lT1D54JaRwqwqlTUXdouS5vPeIsP368RAOKy9Z3MK/pubhtml";
+        const PUBLISHED_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQWmu4nLZGBpJUkJCzItYayh03kpn2HRaFelI2lT1D54JaRwqwqlTUXdouS5vPeIsP368RAOKy9Z3MK/pub?output=csv";
 
         // Dữ liệu 50 câu trắc nghiệm nhiều lựa chọn (hoàn chỉnh đầy đủ ngữ cảnh & dữ liệu cho học sinh làm bài)
         const mcqData = [
@@ -794,6 +828,242 @@
 
             showToast("Đã làm mới và trộn ngẫu nhiên toàn bộ câu hỏi!");
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== CHỨC NĂNG THỐNG KÊ TỪ GOOGLE SHEET ====================
+        function openStatsModal() {
+            document.getElementById('stats-modal').classList.remove('hidden');
+            loadSheetStats(false);
+        }
+
+        function closeStatsModal() {
+            document.getElementById('stats-modal').classList.add('hidden');
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function loadSheetStats(forceRefresh) {
+            const container = document.getElementById('stats-content');
+            container.innerHTML = `
+                <div class="py-10 text-center text-slate-500">
+                    <i class="fa-solid fa-spinner fa-spin text-2xl text-indigo-600 mb-2"></i>
+                    <p>Đang tổng hợp dữ liệu thống kê từ Google Sheet...</p>
+                </div>
+            `;
+
+            try {
+                const cacheBuster = forceRefresh ? `&_t=${Date.now()}` : '';
+                const res = await fetch(`${PUBLISHED_SHEET_CSV_URL}${cacheBuster}`);
+                if (!res.ok) throw new Error("Không thể tải dữ liệu CSV");
+                const csvText = await res.text();
+                const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== '');
+
+                if (lines.length <= 1) {
+                    container.innerHTML = `
+                        <div class="py-8 text-center text-slate-600 space-y-3">
+                            <i class="fa-regular fa-folder-open text-3xl text-slate-400"></i>
+                            <p>Chưa có dữ liệu bài nộp nào được ghi nhận trên bảng thống kê.</p>
+                            <a href="${PUBLISHED_SHEET_PUBHTML_URL}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline">
+                                <i class="fa-solid fa-up-right-from-square"></i> Mở bảng Google Sheet trực tiếp
+                            </a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+                // Tìm vị trí cột linh hoạt theo tiêu đề hoặc theo cấu trúc chuẩn (Ngày nộp | Họ tên | Ngày sinh | Lớp | STT | SĐT | Kết quả)
+                let colDate = headers.findIndex(h => h.includes('ngày nộp') || h.includes('thời gian'));
+                let colName = headers.findIndex(h => h.includes('họ') || h.includes('tên'));
+                let colClass = headers.findIndex(h => h.includes('lớp'));
+                let colScore = headers.findIndex(h => h.includes('kết quả') || h.includes('điểm'));
+
+                if (colDate === -1) colDate = 0;
+                if (colName === -1) colName = 1;
+                if (colClass === -1) colClass = 3;
+                if (colScore === -1) colScore = headers.length - 1;
+
+                const records = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCSVLine(lines[i]);
+                    if (cols.length < 2) continue;
+                    const rawScore = (cols[colScore] || '').replace(',', '.');
+                    const scoreMatch = rawScore.match(/(\d+(\.\d+)?)/);
+                    const scoreVal = scoreMatch ? parseFloat(scoreMatch[1]) : NaN;
+
+                    records.push({
+                        ngayNop: cols[colDate] || '',
+                        hoTen: cols[colName] || 'Ẩn danh',
+                        lop: cols[colClass] || '',
+                        diem: isNaN(scoreVal) ? null : scoreVal
+                    });
+                }
+
+                const validScores = records.map(r => r.diem).filter(d => d !== null && d >= 0 && d <= 10);
+                const totalSubmissions = records.length;
+                const avgScore = validScores.length > 0
+                    ? (validScores.reduce((a, b) => a + b, 0) / validScores.length).toFixed(2)
+                    : '0';
+                const maxScore = validScores.length > 0 ? Math.max(...validScores) : 0;
+
+                // Phân loại mức điểm
+                let countGioi = 0; // >= 8.0
+                let countKha = 0;  // 6.5 - < 8.0
+                let countTB = 0;   // 5.0 - < 6.5
+                let countYeu = 0;  // < 5.0
+
+                validScores.forEach(s => {
+                    if (s >= 8.0) countGioi++;
+                    else if (s >= 6.5) countKha++;
+                    else if (s >= 5.0) countTB++;
+                    else countYeu++;
+                });
+
+                const totalValid = validScores.length || 1;
+                const pctGioi = Math.round((countGioi / totalValid) * 100);
+                const pctKha = Math.round((countKha / totalValid) * 100);
+                const pctTB = Math.round((countTB / totalValid) * 100);
+                const pctYeu = Math.round((countYeu / totalValid) * 100);
+
+                // Lấy 15 lượt nộp mới nhất (đảo ngược để hiển thị mới nhất lên đầu)
+                const recentRecords = [...records].reverse().slice(0, 15);
+
+                container.innerHTML = `
+                    <!-- Thẻ chỉ số tổng quan -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-center">
+                            <div class="text-xs font-medium text-blue-700">Tổng lượt nộp</div>
+                            <div class="text-xl sm:text-2xl font-extrabold text-blue-900 mt-1">${totalSubmissions}</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-center">
+                            <div class="text-xs font-medium text-emerald-700">Điểm trung bình</div>
+                            <div class="text-xl sm:text-2xl font-extrabold text-emerald-900 mt-1">${avgScore}</div>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-center">
+                            <div class="text-xs font-medium text-amber-700">Điểm cao nhất</div>
+                            <div class="text-xl sm:text-2xl font-extrabold text-amber-900 mt-1">${maxScore}</div>
+                        </div>
+                    </div>
+
+                    <!-- Biểu đồ phân bố mức điểm -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2.5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Phân bố mức điểm (${validScores.length} bài có điểm hợp lệ)</div>
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <div class="flex justify-between font-medium mb-1">
+                                    <span class="text-emerald-700">Tốt / Giỏi (8.0 – 10 điểm)</span>
+                                    <span>${countGioi} bài (${pctGioi}%)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-emerald-500 h-2 rounded-full" style="width: ${pctGioi}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-medium mb-1">
+                                    <span class="text-blue-700">Khá (6.5 – dưới 8.0 điểm)</span>
+                                    <span>${countKha} bài (${pctKha}%)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: ${pctKha}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-medium mb-1">
+                                    <span class="text-amber-700">Đạt / Trung bình (5.0 – dưới 6.5 điểm)</span>
+                                    <span>${countTB} bài (${pctTB}%)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-amber-500 h-2 rounded-full" style="width: ${pctTB}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-medium mb-1">
+                                    <span class="text-rose-700">Chưa đạt (dưới 5.0 điểm)</span>
+                                    <span>${countYeu} bài (${pctYeu}%)</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2">
+                                    <div class="bg-rose-500 h-2 rounded-full" style="width: ${pctYeu}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng danh sách lượt nộp gần đây -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Các lượt nộp gần đây nhất</span>
+                            <a href="${PUBLISHED_SHEET_PUBHTML_URL}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                                Xem toàn bộ bảng tính <i class="fa-solid fa-up-right-from-square"></i>
+                            </a>
+                        </div>
+                        <div class="border border-slate-200 rounded-xl overflow-hidden">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                        <th class="py-2.5 px-3 font-semibold">Thời gian nộp</th>
+                                        <th class="py-2.5 px-3 font-semibold">Họ và tên</th>
+                                        <th class="py-2.5 px-3 font-semibold">Lớp</th>
+                                        <th class="py-2.5 px-3 font-semibold text-right">Điểm</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${recentRecords.map(r => `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="py-2 px-3 text-slate-500 whitespace-nowrap">${escapeHTML(r.ngayNop)}</td>
+                                            <td class="py-2 px-3 font-medium text-slate-900">${escapeHTML(r.hoTen)}</td>
+                                            <td class="py-2 px-3 text-slate-600">${escapeHTML(r.lop)}</td>
+                                            <td class="py-2 px-3 text-right font-bold text-emerald-700">${r.diem !== null ? r.diem : '-'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                // Phương án dự phòng nhúng trực tiếp iframe pubhtml nếu trình duyệt chặn CORS khi mở file cục bộ
+                container.innerHTML = `
+                    <div class="space-y-3">
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center justify-between gap-2">
+                            <span><i class="fa-solid fa-circle-info mr-1"></i> Đang hiển thị trực tiếp bảng thống kê từ Google Sheet:</span>
+                            <a href="${PUBLISHED_SHEET_PUBHTML_URL}" target="_blank" rel="noopener noreferrer" class="font-bold underline shrink-0">Mở tab mới</a>
+                        </div>
+                        <div class="w-full h-96 border border-slate-200 rounded-xl overflow-hidden">
+                            <iframe src="${PUBLISHED_SHEET_PUBHTML_URL}?widget=true&amp;headers=false" class="w-full h-full border-0"></iframe>
+                        </div>
+                    </div>
+                `;
+            }
         }
 
         window.onload = initApp;
