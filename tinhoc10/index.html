@@ -142,12 +142,15 @@
             const isLocalFileProtocol = window.location.protocol === "file:";
 
             const extracted = (Array.isArray(data.tree) ? data.tree : [])
-                .filter(item =>
-                    item.type === "blob" &&
-                    item.path.startsWith(prefix) &&
-                    !item.path.endsWith("/danhsach.js") &&
-                    !item.path.split("/").pop().startsWith(".")
-                )
+                .filter(item => {
+                    if (item.type !== "blob" || !item.path.startsWith(prefix)) return false;
+                    const fileName = item.path.split("/").pop().toLowerCase();
+                    return (
+                        fileName !== "danhsach.js" &&
+                        fileName !== "index.html" &&
+                        !fileName.startsWith(".")
+                    );
+                })
                 .map(item => {
                     const relPath = item.path.slice(prefix.length);
                     const parts = relPath.split("/").filter(Boolean);
@@ -211,7 +214,7 @@
                         size: (typeof entry === "object" && entry?.size) ? entry.size : ""
                     };
                 })
-                .filter(f => f.name);
+                .filter(f => f.name && f.name.toLowerCase() !== "index.html");
         }
 
         /**
