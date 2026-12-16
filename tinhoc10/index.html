@@ -506,6 +506,18 @@
                                 <div class="text-[11px] text-purple-300/80 mt-1 flex items-center gap-1.5 flex-wrap">
                                     <span>${metaFolder}</span>
                                     ${f.size ? `<span class="text-amber-300">• ${f.size}</span>` : ""}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-purple-900 flex items-center justify-end gap-2">
+                            ${primaryBtnHtml}
+                            ${downloadBtnHtml}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
         function openHtmlPage(encodedName, encodedUrl, encodedFolder) {
             const name = decodeURIComponent(encodedName);
             const url = decodeURIComponent(encodedUrl);
