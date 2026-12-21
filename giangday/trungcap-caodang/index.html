@@ -606,10 +606,9 @@
         }
 
         function openHtmlPage(encodedName, encodedUrl, encodedFolder) {
-            const name = decodeURIComponent(encodedName);
-            const folder = decodeURIComponent(encodedFolder || "");
-            updateAddressBarSlug(folder, name);
-            previewFile(encodedName, encodedUrl, "html", encodedFolder);
+            const url = decodeURIComponent(encodedName);
+            const url = decodeURIComponent(encodedUrl);
+            window.location.href = url;
         }
 
         function previewFile(encodedName, encodedUrl, ext, encodedFolder) {
