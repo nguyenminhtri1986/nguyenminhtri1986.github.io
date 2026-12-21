@@ -124,23 +124,23 @@
         <main class="flex-grow bg-slate-50/70 p-4 sm:p-8 overflow-x-hidden">
             <div class="max-w-5xl mx-auto space-y-6 sm:space-y-8 fade-in">
 
-                <!-- Nút quay về Trang chủ gọn gàng -->
-                <div>
-                    <a href="../" class="inline-flex items-center gap-2 px-4 py-2 bg-sidebar text-white text-sm font-medium rounded-lg hover:bg-sidebarHover transition shadow-sm">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        <span>Trang chủ</span>
-                    </a>
-                </div>
-
-                <!-- Banner đầu trang Giảng dạy -->
-                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#023542] via-[#045e73] to-[#0a768f] text-white p-6 sm:p-10 shadow-lg">
+                <!-- Banner đầu trang Giảng dạy (tích hợp thanh điều hướng gọn đẹp) -->
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#023542] via-[#045e73] to-[#0a768f] text-white p-6 sm:p-9 shadow-lg">
                     <div class="hidden sm:flex absolute -right-6 -bottom-10 w-52 h-52 rounded-full bg-white/5 items-center justify-center pointer-events-none">
                         <i class="fa-solid fa-graduation-cap text-7xl text-white/20"></i>
                     </div>
 
                     <div class="relative z-10 space-y-3 text-center sm:text-left">
-                        <h1 class="text-xl sm:text-3xl font-bold tracking-wide text-amber-400 uppercase leading-snug">
-                            CÔNG TÁC GIẢNG DẠY
+                        <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                            <a href="../" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-amber-300 hover:text-amber-200 border border-amber-400/30 font-bold text-xs px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-house"></i>
+                                <span>Trang chủ</span>
+                            </a>
+                            <span class="text-teal-200/70 text-xs">/</span>
+                            <span class="text-xs uppercase tracking-wider text-teal-100 font-semibold">Tài liệu học tập</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-wide text-amber-400 uppercase leading-snug">
+                            <i class="fa-solid fa-graduation-cap mr-2"></i>CÔNG TÁC GIẢNG DẠY
                         </h1>
                         <p class="text-sm sm:text-base text-teal-50 max-w-2xl">
                             Chọn khối lớp hoặc chương trình đào tạo bên dưới để xem khung chương trình, bài giảng lý thuyết và bài tập thực hành.
@@ -151,55 +151,87 @@
                 <!-- Danh sách thẻ các môn học -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <!-- Thẻ Tin học 10 -->
-                    <a href="./tinhoc10/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500/40 shadow-sm hover:shadow-md transition flex flex-col gap-3">
-                        <div class="flex items-center space-x-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                                <i class="fa-solid fa-code text-2xl"></i>
+                    <a href="./tinhoc10/" class="group relative overflow-hidden bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:bg-sidebar group-hover:text-white transition">
+                                        <i class="fa-solid fa-code text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 10</h2>
+                                        <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Python &amp; Lab</span>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-brand-600 group-hover:translate-x-1 transition"></i>
                             </div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 10</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Máy tính và xã hội tri thức, mạng máy tính và lập trình Python cơ bản.
+                            </p>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                            Máy tính và xã hội tri thức, mạng máy tính và lập trình Python cơ bản.
-                        </p>
                     </a>
 
                     <!-- Thẻ Tin học 11 -->
-                    <a href="./tinhoc11/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500/40 shadow-sm hover:shadow-md transition flex flex-col gap-3">
-                        <div class="flex items-center space-x-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                                <i class="fa-solid fa-database text-2xl"></i>
+                    <a href="./tinhoc11/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:bg-sidebar group-hover:text-white transition">
+                                        <i class="fa-solid fa-database text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 11</h2>
+                                        <span class="text-[11px] font-semibold text-brand-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">CSDL &amp; SQL</span>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-brand-600 group-hover:translate-x-1 transition"></i>
                             </div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 11</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Hệ quản trị cơ sở dữ liệu, mô hình quan hệ và thực hành câu lệnh SQL.
+                            </p>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                            Hệ quản trị cơ sở dữ liệu, mô hình quan hệ và thực hành câu lệnh SQL.
-                        </p>
                     </a>
 
                     <!-- Thẻ Tin học 12 -->
-                    <a href="./tinhoc12/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500/40 shadow-sm hover:shadow-md transition flex flex-col gap-3">
-                        <div class="flex items-center space-x-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                                <i class="fa-solid fa-globe text-2xl"></i>
+                    <a href="./tinhoc12/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:bg-sidebar group-hover:text-white transition">
+                                        <i class="fa-solid fa-globe text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 12</h2>
+                                        <span class="text-[11px] font-semibold text-brand-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">Web &amp; AI</span>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-brand-600 group-hover:translate-x-1 transition"></i>
                             </div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Tin học 12</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Tạo trang Web với HTML, CSS, trí tuệ nhân tạo và ôn thi tốt nghiệp THPT.
+                            </p>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                            Tạo trang Web với HTML, CSS, trí tuệ nhân tạo và ôn thi tốt nghiệp THPT.
-                        </p>
                     </a>
 
                     <!-- Thẻ Trung cấp - Cao đẳng -->
-                    <a href="./trungcap-caodang/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500/40 shadow-sm hover:shadow-md transition flex flex-col gap-3">
-                        <div class="flex items-center space-x-3.5">
-                            <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:scale-105 transition">
-                                <i class="fa-solid fa-laptop-file text-2xl"></i>
+                    <a href="./trungcap-caodang/" class="group bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 hover:border-brand-500 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center space-x-3.5">
+                                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-sidebar flex items-center justify-center shrink-0 group-hover:bg-sidebar group-hover:text-white transition">
+                                        <i class="fa-solid fa-laptop-file text-2xl"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Trung cấp - Cao đẳng</h2>
+                                        <span class="text-[11px] font-semibold text-brand-700 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">Giáo trình</span>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-arrow-right text-slate-300 group-hover:text-brand-600 group-hover:translate-x-1 transition"></i>
                             </div>
-                            <h2 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-brand-600 transition leading-snug">Trung cấp - Cao đẳng</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                                Giáo trình, bài tập thực hành và tài liệu chuyên ngành hệ Trung cấp - Cao đẳng.
+                            </p>
                         </div>
-                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                            Giáo trình, bài tập thực hành và tài liệu chuyên ngành hệ Trung cấp - Cao đẳng.
-                        </p>
                     </a>
                 </div>
 
