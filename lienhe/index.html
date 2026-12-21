@@ -1,1 +1,180 @@
-Xin chào
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông Tin Liên Hệ | nguyenminhtri1986</title>
+    <!-- Nhúng thư viện Font Awesome để hiển thị các biểu tượng (icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* Thiết lập font chữ và màu nền chung */
+        body {
+            background-color: #ffffff;
+            color: #222222;
+            margin: 0;
+            padding: 40px 20px;
+            font-family: "Times New Roman", Times, serif;
+            line-height: 1.6;
+        }
+
+        /* Định dạng nút Trang chủ ở góc trên bên trái */
+        .top-bar {
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background-color: #034454;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-home:hover {
+            background-color: #045e73;
+        }
+
+        /* Khung chứa nội dung được căn giữa trang */
+        .contact-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* Phần tiêu đề được kẹp giữa 2 đường kẻ ngang */
+        .header-section {
+            border-top: 1px solid #e5e5e5;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 30px 0;
+            margin-bottom: 40px;
+        }
+
+        /* Định dạng tiêu đề chính */
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+            letter-spacing: 1px;
+            color: #023542;
+        }
+
+        /* Định dạng dòng chữ nghiêng phụ đề */
+        .subtitle {
+            font-style: italic;
+            font-size: 18px;
+            color: #045e73;
+            margin: 0;
+        }
+
+        /* Khung chứa các dòng thông tin liên hệ */
+        .contact-info {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 18px;
+            background-color: #f4fafa;
+            border: 1px solid #d7eef3;
+            border-radius: 14px;
+            padding: 30px 40px;
+            box-shadow: 0 6px 20px rgba(2, 53, 66, 0.06);
+        }
+
+        /* Định dạng từng dòng thông tin */
+        .contact-item {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            color: #222222;
+            text-align: left;
+        }
+
+        .contact-item a {
+            color: #034454;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .contact-item a:hover {
+            color: #0a768f;
+            text-decoration: underline;
+        }
+
+        /* Định dạng các biểu tượng icon */
+        .contact-item i {
+            width: 30px;
+            margin-right: 10px;
+            color: #045e73;
+            text-align: center;
+        }
+
+        /* Tối ưu cho điện thoại */
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+            .title {
+                font-size: 22px;
+            }
+            .subtitle {
+                font-size: 16px;
+            }
+            .contact-info {
+                padding: 22px 20px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .contact-item {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="../" class="btn-home">
+            <i class="fas fa-arrow-left"></i> Trang chủ
+        </a>
+    </div>
+
+    <div class="contact-container">
+        <!-- Khối Tiêu Đề (Có 2 đường gạch trên dưới) -->
+        <div class="header-section">
+            <h1 class="title">THÔNG TIN LIÊN HỆ</h1>
+            <p class="subtitle">Mọi chi tiết xin vui lòng liên hệ</p>
+        </div>
+        
+        <!-- Khối Thông Tin Chi Tiết -->
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-user"></i>
+                <span><strong>Nguyễn Minh Trí</strong></span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Trường THPT Nguyễn Bỉnh Khiêm</span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone-alt"></i>
+                <span>Điện thoại: <a href="tel:0902604456">0902 604 456</a></span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <span>Email: <a href="mailto:nguyenminhtri@live.com">nguyenminhtri@live.com</a></span>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
