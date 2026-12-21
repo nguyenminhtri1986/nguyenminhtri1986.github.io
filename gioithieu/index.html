@@ -1,1 +1,159 @@
-Xin chào
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giới Thiệu | nguyenminhtri1986</title>
+    <!-- Nhúng thư viện Font Awesome để hiển thị các biểu tượng (icon) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* Thiết lập font chữ và màu nền chung */
+        body {
+            background-color: #ffffff;
+            color: #222222;
+            margin: 0;
+            padding: 40px 20px;
+            font-family: "Times New Roman", Times, serif;
+            line-height: 1.6;
+        }
+
+        /* Định dạng nút Trang chủ ở góc trên bên trái */
+        .top-bar {
+            max-width: 800px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+        }
+
+        .btn-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background-color: #034454;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-home:hover {
+            background-color: #045e73;
+        }
+
+        /* Khung chứa nội dung được căn giữa trang */
+        .about-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        /* Phần tiêu đề được kẹp giữa 2 đường kẻ ngang */
+        .header-section {
+            border-top: 1px solid #e5e5e5;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 30px 0;
+            margin-bottom: 35px;
+        }
+
+        /* Định dạng tiêu đề chính */
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: 1px;
+            color: #023542;
+        }
+
+        /* Đoạn văn bản quan điểm cá nhân */
+        .quote-text {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #333333;
+            margin: 0 auto 40px auto;
+            max-width: 780px;
+            text-align: center;
+        }
+
+        /* Khung chứa ảnh đại diện */
+        .profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #d7eef3;
+            box-shadow: 0 8px 25px rgba(2, 53, 66, 0.14);
+            margin-bottom: 18px;
+        }
+
+        .teacher-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #034454;
+            margin: 0 0 5px 0;
+        }
+
+        .teacher-role {
+            font-size: 15px;
+            color: #045e73;
+            margin: 0;
+        }
+
+        /* Tối ưu cho điện thoại */
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+            .title {
+                font-size: 22px;
+            }
+            .quote-text {
+                font-size: 15px;
+                padding: 0 10px;
+            }
+            .avatar {
+                width: 280px;
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="../" class="btn-home">
+            <i class="fas fa-arrow-left"></i> Trang chủ
+        </a>
+    </div>
+
+    <div class="about-container">
+        <!-- Khối Tiêu Đề (Có 2 đường gạch trên dưới) -->
+        <div class="header-section">
+            <h1 class="title">QUAN ĐIỂM CÁ NHÂN</h1>
+        </div>
+
+        <!-- Nội Dung Văn Bản Quan Điểm Cá Nhân -->
+        <p class="quote-text">
+            Trong đời, ai ai cũng sẽ gặp phải những tình huống éo le, hoặc phải đứng trước những thách thức mà mình không ngờ đến, khi đó mỗi người đều sẽ có quan điểm và thái độ khác nhau khi đối diện với chúng. Cách mà bạn lựa chọn sẽ quyết định bạn là kẻ chiến thắng hay người thất bại.
+        </p>
+
+        <!-- Khối Ảnh Đại Diện & Thông Tin Giáo Viên -->
+        <div class="profile-section">
+            <img src="images/hinhcanhan.jpg" onerror="this.onerror=null;this.src='https://placehold.co/480x480/045e73/ffffff?text=GV+Tin+Hoc';" alt="Hình ảnh gia đình" class="avatar">
+            <h2 class="teacher-name">Nguyễn Minh Trí</h2>
+            <p class="teacher-role">Giáo viên Tin học | Trường THPT Nguyễn Bỉnh Khiêm</p>
+        </div>
+    </div>
+
+</body>
+</html>
